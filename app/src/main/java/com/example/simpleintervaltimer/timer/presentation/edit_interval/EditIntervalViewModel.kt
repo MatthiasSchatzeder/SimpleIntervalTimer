@@ -3,25 +3,24 @@ package com.example.simpleintervaltimer.timer.presentation.edit_interval
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.simpleintervaltimer.timer.data.db.realm_objects.StoredTimeInterval
+import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.mongodb.kbson.ObjectId
 
 class EditIntervalViewModelFactory(
-	private val storedTimeIntervalIdHexString: String,
-	private val storedTimeIntervalRepository: StoredTimeIntervalRepository = StoredTimeIntervalRepository()
+	private val storedTimeIntervalId: String,
+	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
 ) : ViewModelProvider.Factory {
 	@Suppress("UNCHECKED_CAST")
 	override fun <T : ViewModel> create(modelClass: Class<T>): T =
-		EditIntervalViewModel(storedTimeIntervalIdHexString, storedTimeIntervalRepository) as T
+		EditIntervalViewModel(storedTimeIntervalId, storedTimeIntervalRepository) as T
 }
 
 class EditIntervalViewModel(
-	storedTimeIntervalIdHexString: String,
+	storedTimeIntervalId: String,
 	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
 ) : ViewModel() {
 	private lateinit var persistedStoredTimeInterval: StoredTimeInterval
@@ -31,7 +30,6 @@ class EditIntervalViewModel(
 
 	init {
 		viewModelScope.launch {
-			val storedTimeIntervalId = ObjectId(storedTimeIntervalIdHexString)
 			val storedTimeInterval = storedTimeIntervalRepository.getStoredTimeInterval(storedTimeIntervalId)
 			if (storedTimeInterval == null) {
 				throw IllegalStateException("Could not load time interval to edit")
@@ -84,13 +82,12 @@ class EditIntervalViewModel(
 		viewModelScope.launch {
 			val timeInterval = _uiState.value.timeInterval ?: return@launch
 			val name = _uiState.value.name ?: return@launch
-			val toUpdate = StoredTimeInterval().apply {
-				this._id = persistedStoredTimeInterval._id
-				this.name = name
-				this.workTime = timeInterval.workTime
-				this.restTime = timeInterval.restTime
-				this.intervals = timeInterval.intervals
-			}
+			val toUpdate = persistedStoredTimeInterval.copy(
+				name = name,
+				workTime = timeInterval.workTime,
+				restTime = timeInterval.restTime,
+				intervals = timeInterval.intervals
+			)
 			storedTimeIntervalRepository.updateStoredTimeInterval(toUpdate)
 			persistedStoredTimeInterval = toUpdate
 			_uiState.value = _uiState.value.copy(isLoading = false)

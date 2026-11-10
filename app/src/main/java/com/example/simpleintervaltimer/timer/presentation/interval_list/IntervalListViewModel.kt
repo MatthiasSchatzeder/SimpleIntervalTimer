@@ -3,7 +3,7 @@ package com.example.simpleintervaltimer.timer.presentation.interval_list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.simpleintervaltimer.timer.data.db.realm_objects.StoredTimeInterval
+import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class IntervalListViewModelFactory(
-	private val storedTimeIntervalRepository: StoredTimeIntervalRepository = StoredTimeIntervalRepository()
+	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
 ) : ViewModelProvider.Factory {
 	@Suppress("UNCHECKED_CAST")
 	override fun <T : ViewModel> create(modelClass: Class<T>): T = IntervalListViewModel(storedTimeIntervalRepository) as T

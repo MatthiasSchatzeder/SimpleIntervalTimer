@@ -51,7 +51,7 @@ private object IntervalListRoute
 private data class TimerRoute(val timeInterval: TimeInterval)
 
 @Serializable
-private data class EditStoredTimeIntervalRoute(val storedTimeIntervalIdHexString: String)
+private data class EditStoredTimeIntervalRoute(val storedTimeIntervalId: String)
 
 @Composable
 fun App() {
@@ -80,15 +80,15 @@ fun App() {
 					onStartTimer = { timeInterval ->
 						navController.navigate(TimerRoute(timeInterval))
 					},
-					onEditTimeInterval = { storedTimeIntervalIdHexString ->
-						navController.navigate(EditStoredTimeIntervalRoute(storedTimeIntervalIdHexString))
+					onEditTimeInterval = { storedTimeIntervalId ->
+						navController.navigate(EditStoredTimeIntervalRoute(storedTimeIntervalId))
 					}
 				)
 			}
 
 			composable<EditStoredTimeIntervalRoute> {
 				EditStoredTimeIntervalScreen(
-					storedTimeIntervalIdHexString = it.toRoute<EditStoredTimeIntervalRoute>().storedTimeIntervalIdHexString,
+					storedTimeIntervalId = it.toRoute<EditStoredTimeIntervalRoute>().storedTimeIntervalId,
 					onEditFinished = {
 						navController.popBackStack()
 					}

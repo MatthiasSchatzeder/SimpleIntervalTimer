@@ -33,8 +33,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
+import com.example.simpleintervaltimer.timer.data.data_sources.StoredTimeIntervalLocalDataSource
 import com.example.simpleintervaltimer.timer.data.data_sources.TimerSettingsLocalDataSource
+import com.example.simpleintervaltimer.timer.data.datastore.storedTimeIntervalsDataStore
 import com.example.simpleintervaltimer.timer.data.datastore.timerSettingsDataStore
+import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
 import com.example.simpleintervaltimer.timer.data.repositories.TimerSettingsRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
@@ -63,6 +66,9 @@ fun QuickStartTimer(
 					LocalContext.current.timerSettingsDataStore,
 					Dispatchers.Default
 				)
+			),
+			StoredTimeIntervalRepository(
+				StoredTimeIntervalLocalDataSource(LocalContext.current.storedTimeIntervalsDataStore)
 			)
 		)
 	)

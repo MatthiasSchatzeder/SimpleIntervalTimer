@@ -1,11 +1,10 @@
 package com.example.simpleintervaltimer.timer.data.repositories
 
 import com.example.simpleintervaltimer.timer.data.data_sources.StoredTimeIntervalLocalDataSource
-import com.example.simpleintervaltimer.timer.data.db.realm_objects.StoredTimeInterval
-import org.mongodb.kbson.ObjectId
+import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 
 class StoredTimeIntervalRepository(
-	private val storedTimeIntervalLocalDataSource: StoredTimeIntervalLocalDataSource = StoredTimeIntervalLocalDataSource(),
+	private val storedTimeIntervalLocalDataSource: StoredTimeIntervalLocalDataSource,
 ) {
 	val storedTimeIntervalsFlow = storedTimeIntervalLocalDataSource.storedTimeIntervalsFlow
 
@@ -13,7 +12,7 @@ class StoredTimeIntervalRepository(
 		storedTimeIntervalLocalDataSource.addStoredTimeInterval(storedTimeInterval)
 	}
 
-	suspend fun getStoredTimeInterval(storedTimeIntervalId: ObjectId): StoredTimeInterval? {
+	suspend fun getStoredTimeInterval(storedTimeIntervalId: String): StoredTimeInterval? {
 		return storedTimeIntervalLocalDataSource.getStoredTimeInterval(storedTimeIntervalId)
 	}
 

@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +43,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
-import com.example.simpleintervaltimer.timer.data.db.realm_objects.StoredTimeInterval
+import com.example.simpleintervaltimer.timer.data.data_sources.StoredTimeIntervalLocalDataSource
+import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
+import com.example.simpleintervaltimer.timer.data.datastore.storedTimeIntervalsDataStore
+import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
 import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
@@ -51,10 +55,14 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 fun IntervalListScreen(
 	modifier: Modifier = Modifier,
 	intervalListViewModel: IntervalListViewModel = viewModel(
-		factory = IntervalListViewModelFactory()
+		factory = IntervalListViewModelFactory(
+			StoredTimeIntervalRepository(
+				StoredTimeIntervalLocalDataSource(LocalContext.current.storedTimeIntervalsDataStore)
+			)
+		)
 	),
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
-	onEditTimeInterval: (storedTimeIntervalIdHexString: String) -> Unit
+	onEditTimeInterval: (storedTimeIntervalId: String) -> Unit
 ) {
 	val uiState by intervalListViewModel.uiState.collectAsStateWithLifecycle()
 	Box(
@@ -93,14 +101,14 @@ fun IntervalListScreen(
 	) {
 		items(
 			items = uiState.storedTimeIntervals,
-			key = { it._id.hashCode() }
+			key = { it.id }
 		) { storedInterval ->
 			StoredTimeIntervalCard(
 				modifier = Modifier.animateItem(),
 				storedTimeInterval = storedInterval,
 				onStartTimer = onStartTimer,
 				onDeleteAction = { intervalListViewModel.setStoredTimeIntervalToDelete(storedInterval) },
-				onEditAction = { onEditTimeInterval(storedInterval._id.toHexString()) }
+				onEditAction = { onEditTimeInterval(storedInterval.id) }
 			)
 		}
 	}
@@ -226,12 +234,12 @@ private fun HorizontalNameValuePair(
 @Composable
 fun StoredTimeIntervalCardPreview() {
 	SimpleIntervalTimerTheme {
-		val storedTimeInterval = StoredTimeInterval().apply {
-			name = "My Time Interval"
-			workTime = 10000L
-			restTime = 5000L
+		val storedTimeInterval = StoredTimeInterval(
+			name = "My Time Interval",
+			workTime = 10000L,
+			restTime = 5000L,
 			intervals = 10
-		}
+		)
 		StoredTimeIntervalCard(
 			modifier = Modifier.fillMaxWidth(),
 			storedTimeInterval = storedTimeInterval,

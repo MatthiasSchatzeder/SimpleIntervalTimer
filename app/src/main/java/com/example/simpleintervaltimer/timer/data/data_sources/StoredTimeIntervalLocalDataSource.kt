@@ -1,61 +1,37 @@
 package com.example.simpleintervaltimer.timer.data.data_sources
 
-import com.example.simpleintervaltimer.timer.data.db.RealmProvider
-import com.example.simpleintervaltimer.timer.data.db.realm_objects.StoredTimeInterval
-import io.realm.kotlin.Realm
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import androidx.datastore.core.DataStore
+import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
+import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeIntervals
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
-import org.mongodb.kbson.ObjectId
 
 class StoredTimeIntervalLocalDataSource(
-	private val realm: Realm = RealmProvider.getRealm(),
-	private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+	private val dataStore: DataStore<StoredTimeIntervals>
 ) {
-	val storedTimeIntervalsFlow = realm.query(StoredTimeInterval::class)
-		.asFlow()
-		.map { result ->
-			result.list.toList()
-		}
+	val storedTimeIntervalsFlow = dataStore.data.map { it.intervals }
 
-	suspend fun addStoredTimeInterval(storedTimeInterval: StoredTimeInterval) = withContext(dispatcher) {
-		realm.write {
-			copyToRealm(storedTimeInterval)
+	suspend fun addStoredTimeInterval(storedTimeInterval: StoredTimeInterval) {
+		dataStore.updateData { current ->
+			require(current.intervals.none { it.id == storedTimeInterval.id }) { "Interval ID already exists" }
+			current.copy(intervals = current.intervals + storedTimeInterval)
 		}
 	}
 
-	suspend fun getStoredTimeInterval(storedTimeIntervalId: ObjectId) = withContext(dispatcher) {
-		realm.query(
-			StoredTimeInterval::class,
-			"_id == $0",
-			storedTimeIntervalId
-		).first().find()
-	}
+	suspend fun getStoredTimeInterval(storedTimeIntervalId: String): StoredTimeInterval? =
+		storedTimeIntervalsFlow.first().firstOrNull { it.id == storedTimeIntervalId }
 
-	suspend fun updateStoredTimeInterval(storedTimeInterval: StoredTimeInterval) = withContext(dispatcher) {
-		realm.write {
-			query(
-				StoredTimeInterval::class,
-				"_id == $0",
-				storedTimeInterval._id
-			).find().firstOrNull()?.also { toUpdate ->
-				toUpdate.name = storedTimeInterval.name
-				toUpdate.workTime = storedTimeInterval.workTime
-				toUpdate.restTime = storedTimeInterval.restTime
-				toUpdate.intervals = storedTimeInterval.intervals
-			}
+	suspend fun updateStoredTimeInterval(storedTimeInterval: StoredTimeInterval) {
+		dataStore.updateData { current ->
+			current.copy(intervals = current.intervals.map {
+				if (it.id == storedTimeInterval.id) storedTimeInterval else it
+			})
 		}
 	}
 
-	suspend fun deleteStoredTimeInterval(storedTimeInterval: StoredTimeInterval) = withContext(dispatcher) {
-		realm.write {
-			val toDelete = query(
-				StoredTimeInterval::class,
-				"_id == $0",
-				storedTimeInterval._id
-			).find().firstOrNull() ?: return@write
-			delete(toDelete)
+	suspend fun deleteStoredTimeInterval(storedTimeInterval: StoredTimeInterval) {
+		dataStore.updateData { current ->
+			current.copy(intervals = current.intervals.filterNot { it.id == storedTimeInterval.id })
 		}
 	}
 }
