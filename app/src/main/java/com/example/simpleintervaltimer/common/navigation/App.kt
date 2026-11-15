@@ -7,6 +7,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -17,136 +18,86 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavDestination
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.common.presentation.LockScreenOrientation
-import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.edit_interval.EditStoredTimeIntervalScreen
 import com.example.simpleintervaltimer.timer.presentation.home.HomeScreen
 import com.example.simpleintervaltimer.timer.presentation.interval_list.IntervalListScreen
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerScreen
-import kotlinx.serialization.Serializable
-import kotlin.reflect.typeOf
-
-@Serializable
-private object HomeRoute
-
-@Serializable
-private object IntervalListRoute
-
-@Serializable
-private data class TimerRoute(val timeInterval: TimeInterval)
-
-@Serializable
-private data class EditStoredTimeIntervalRoute(val storedTimeIntervalId: String)
 
 @Composable
 fun App() {
-	val navController = rememberNavController()
+	val navigationState = rememberAppNavigationState()
+	val entries = entryProvider {
+		entry<HomeRoute> {
+			HomeScreen(onStartTimer = { navigationState.navigate(TimerRoute(it)) })
+		}
+		entry<IntervalListRoute> {
+			IntervalListScreen(
+				onStartTimer = { navigationState.navigate(TimerRoute(it)) },
+				onEditTimeInterval = { navigationState.navigate(EditStoredTimeIntervalRoute(it)) }
+			)
+		}
+		entry<EditStoredTimeIntervalRoute> { route ->
+			EditStoredTimeIntervalScreen(
+				storedTimeIntervalId = route.storedTimeIntervalId,
+				onEditFinished = navigationState::goBack
+			)
+		}
+		entry<TimerRoute> { route ->
+			TimerScreen(timeInterval = route.timeInterval, onEndTimer = navigationState::goBack)
+		}
+	}
 	Scaffold(
-		bottomBar = { BottomNavBar(navController) }
+		bottomBar = { BottomNavBar(navigationState) }
 	) { innerPadding ->
 		LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
-		NavHost(
-			navController = navController,
-			startDestination = HomeRoute,
+		NavDisplay(
+			backStack = navigationState.backStack,
+			entryProvider = entries,
+			entryDecorators = listOf(
+				rememberSaveableStateHolderNavEntryDecorator(),
+				rememberViewModelStoreNavEntryDecorator()
+			),
+			onBack = navigationState::goBack,
 			modifier = Modifier.padding(innerPadding),
-			enterTransition = { EnterTransition.None },
-			exitTransition = { ExitTransition.None }
-		) {
-			composable<HomeRoute> {
-				HomeScreen(
-					onStartTimer = { timeInterval ->
-						navController.navigate(TimerRoute(timeInterval))
-					}
-				)
-			}
-
-			composable<IntervalListRoute> {
-				IntervalListScreen(
-					onStartTimer = { timeInterval ->
-						navController.navigate(TimerRoute(timeInterval))
-					},
-					onEditTimeInterval = { storedTimeIntervalId ->
-						navController.navigate(EditStoredTimeIntervalRoute(storedTimeIntervalId))
-					}
-				)
-			}
-
-			composable<EditStoredTimeIntervalRoute> {
-				EditStoredTimeIntervalScreen(
-					storedTimeIntervalId = it.toRoute<EditStoredTimeIntervalRoute>().storedTimeIntervalId,
-					onEditFinished = {
-						navController.popBackStack()
-					}
-				)
-			}
-
-			composable<TimerRoute>(
-				typeMap = mapOf(
-					typeOf<TimeInterval>() to TimeInterval.CustomNavType
-				)
-			) {
-				val timerRoute = it.toRoute<TimerRoute>()
-				TimerScreen(
-					timeInterval = timerRoute.timeInterval,
-					onEndTimer = { navController.popBackStack() }
-				)
-			}
-		}
+			transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+			popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+			predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None }
+		)
 	}
 }
 
-private data class TopLevelRoute<T : Any>(@StringRes val nameRes: Int, val route: T, val icon: ImageVector)
-
-private val topLevelRoutes = listOf(
-	TopLevelRoute(R.string.home, HomeRoute, Icons.Filled.Home),
-	TopLevelRoute(R.string.my_intervals, IntervalListRoute, Icons.AutoMirrored.Filled.List)
-)
+internal enum class AppTab(@StringRes val nameRes: Int, val route: NavKey, val icon: ImageVector) {
+	HOME(R.string.home, HomeRoute, Icons.Filled.Home),
+	INTERVAL_LIST(R.string.my_intervals, IntervalListRoute, Icons.AutoMirrored.Filled.List)
+}
 
 @Composable
-private fun BottomNavBar(navController: NavHostController) {
-	val navBackStackEntry by navController.currentBackStackEntryAsState()
-	val currentDestination = navBackStackEntry?.destination
+private fun BottomNavBar(navigationState: AppNavigationState) {
 	AnimatedVisibility(
-		visible = showBottomNavigation(currentDestination),
+		visible = AppTab.entries.any { it.route == navigationState.currentRoute },
 		enter = expandVertically(),
 		exit = shrinkVertically()
 	) {
 		NavigationBar {
-			topLevelRoutes.forEach { topLevelRoute ->
+			AppTab.entries.forEach { tab ->
 				NavigationBarItem(
-					label = { Text(stringResource(topLevelRoute.nameRes)) },
-					icon = { Icon(topLevelRoute.icon, stringResource(topLevelRoute.nameRes)) },
-					selected = currentDestination?.hierarchy?.any { it.hasRoute(topLevelRoute.route::class) } == true,
-					onClick = {
-						navController.navigate(topLevelRoute.route) {
-							popUpTo(navController.graph.findStartDestination().id) {
-								saveState = true
-							}
-							launchSingleTop = true
-							restoreState = true
-						}
-					}
+					label = { Text(stringResource(tab.nameRes)) },
+					icon = { Icon(tab.icon, stringResource(tab.nameRes)) },
+					selected = navigationState.currentRoute == tab.route,
+					onClick = { navigationState.navigate(tab.route) }
 				)
 			}
 		}
 	}
 }
 
-private fun showBottomNavigation(navDestination: NavDestination?): Boolean {
-	return topLevelRoutes.any { navDestination?.hasRoute(it.route::class) == true }
-}

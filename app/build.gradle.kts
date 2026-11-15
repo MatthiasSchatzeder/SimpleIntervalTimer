@@ -70,7 +70,8 @@ dependencies {
 	implementation(libs.androidx.material3)
 	implementation(libs.androidx.material.icons.core)
 	implementation(libs.androidx.constraintlayout.compose)
-	implementation(libs.androidx.navigation.compose)
+	implementation(libs.androidx.navigation3.runtime)
+	implementation(libs.androidx.navigation3.ui)
 	implementation(libs.androidx.activity.compose)
 
 	// Data
@@ -81,6 +82,7 @@ dependencies {
 	implementation(libs.androidx.lifecycle.runtime.ktx)
 	implementation(libs.androidx.lifecycle.runtime.compose)
 	implementation(libs.androidx.lifecycle.viewmodel.compose)
+	implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
 	// Media
 	implementation(libs.androidx.media3.exoplayer)
