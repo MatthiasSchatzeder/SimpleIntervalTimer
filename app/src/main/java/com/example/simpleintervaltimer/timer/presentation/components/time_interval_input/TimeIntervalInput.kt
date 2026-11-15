@@ -57,9 +57,7 @@ fun TimeIntervalInput(
 	modifier: Modifier = Modifier,
 	initialTimeInterval: TimeInterval,
 	onTimeIntervalChanged: (TimeInterval) -> Unit,
-	viewModel: TimeIntervalInputViewModel = viewModel(
-		factory = TimeIntervalInputViewModelFactory(initialTimeInterval)
-	)
+	viewModel: TimeIntervalInputViewModel = viewModel { TimeIntervalInputViewModel(initialTimeInterval) }
 ) {
 	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 	onTimeIntervalChanged(uiState.validate().toTimeInterval())

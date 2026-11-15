@@ -51,10 +51,11 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 @Composable
 fun TimerScreen(
 	timeInterval: TimeInterval,
-	timerViewModel: TimerViewModel = viewModel(
-		factory = TimerViewModelFactory(
+	context: Context = LocalContext.current,
+	timerViewModel: TimerViewModel = viewModel {
+		TimerViewModel(
 			timeInterval,
-			ExoPlayerProvider.getPlayer(LocalContext.current),
+			ExoPlayerProvider.getPlayer(context),
 			TimerSoundDefinition.fromResourceIds(
 				R.raw.beep,
 				R.raw.end_interval_beep,
@@ -63,7 +64,7 @@ fun TimerScreen(
 				R.raw.end_timer_beep
 			)
 		)
-	),
+	},
 	onEndTimer: () -> Unit
 ) {
 	val uiState by timerViewModel.uiState.collectAsState()
@@ -81,7 +82,7 @@ fun TimerScreen(
 		onDismissRequest = { timerViewModel.dismissCloseTimerDialog() }
 	)
 	Timer(
-		remainingIntervals = uiState.getRemainingIntervalsText(LocalContext.current),
+		remainingIntervals = uiState.getRemainingIntervalsText(context),
 		showDoneMessage = uiState.intervalState == DONE,
 		showVolumeSlider = uiState.showVolumeSlider,
 		volumeLevel = uiState.volumeLevel,

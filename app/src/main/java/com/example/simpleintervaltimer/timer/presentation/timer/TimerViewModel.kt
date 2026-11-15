@@ -2,7 +2,6 @@ package com.example.simpleintervaltimer.timer.presentation.timer
 
 import android.os.CountDownTimer
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.example.simpleintervaltimer.common.helper.getDisplayMillis
@@ -18,15 +17,6 @@ import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.I
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-class TimerViewModelFactory(
-	private val timeInterval: TimeInterval,
-	private val player: ExoPlayer,
-	private val timerSoundDefinition: TimerSoundDefinition
-) : ViewModelProvider.Factory {
-	@Suppress("UNCHECKED_CAST")
-	override fun <T : ViewModel> create(modelClass: Class<T>): T = TimerViewModel(timeInterval, player, timerSoundDefinition) as T
-}
 
 class TimerViewModel(
 	private val timeInterval: TimeInterval,

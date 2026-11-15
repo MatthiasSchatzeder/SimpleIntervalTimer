@@ -1,5 +1,6 @@
 package com.example.simpleintervaltimer.timer.presentation.interval_list
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,13 +55,14 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 @Composable
 fun IntervalListScreen(
 	modifier: Modifier = Modifier,
-	intervalListViewModel: IntervalListViewModel = viewModel(
-		factory = IntervalListViewModelFactory(
+	context: Context = LocalContext.current,
+	intervalListViewModel: IntervalListViewModel = viewModel {
+		IntervalListViewModel(
 			StoredTimeIntervalRepository(
-				StoredTimeIntervalLocalDataSource(LocalContext.current.storedTimeIntervalsDataStore)
+				StoredTimeIntervalLocalDataSource(context.storedTimeIntervalsDataStore)
 			)
 		)
-	),
+	},
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
 	onEditTimeInterval: (storedTimeIntervalId: String) -> Unit
 ) {

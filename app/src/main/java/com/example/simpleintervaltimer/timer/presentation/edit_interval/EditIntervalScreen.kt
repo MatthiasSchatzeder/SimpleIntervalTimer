@@ -1,5 +1,6 @@
 package com.example.simpleintervaltimer.timer.presentation.edit_interval
 
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,14 +47,15 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 fun EditStoredTimeIntervalScreen(
 	modifier: Modifier = Modifier,
 	storedTimeIntervalId: String,
-	editIntervalViewModel: EditIntervalViewModel = viewModel(
-		factory = EditIntervalViewModelFactory(
+	context: Context = LocalContext.current,
+	editIntervalViewModel: EditIntervalViewModel = viewModel {
+		EditIntervalViewModel(
 			storedTimeIntervalId,
 			StoredTimeIntervalRepository(
-				StoredTimeIntervalLocalDataSource(LocalContext.current.storedTimeIntervalsDataStore)
+				StoredTimeIntervalLocalDataSource(context.storedTimeIntervalsDataStore)
 			)
 		)
-	),
+	},
 	onEditFinished: () -> Unit
 ) {
 	BackHandler {

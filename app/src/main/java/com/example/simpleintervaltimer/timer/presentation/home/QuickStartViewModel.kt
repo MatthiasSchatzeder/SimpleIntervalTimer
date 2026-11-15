@@ -1,7 +1,6 @@
 package com.example.simpleintervaltimer.timer.presentation.home
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
@@ -10,15 +9,6 @@ import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
-class QuickStartViewModelFactory(
-	private val timerSettingsRepository: TimerSettingsRepository,
-	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
-) : ViewModelProvider.Factory {
-	@Suppress("UNCHECKED_CAST")
-	override fun <T : ViewModel> create(modelClass: Class<T>): T =
-		QuickStartViewModel(timerSettingsRepository, storedTimeIntervalRepository) as T
-}
 
 class QuickStartViewModel(
 	private val timerSettingsRepository: TimerSettingsRepository,

@@ -1,5 +1,6 @@
 package com.example.simpleintervaltimer.timer.presentation.home
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -59,19 +60,20 @@ fun HomeScreen(
 fun QuickStartTimer(
 	modifier: Modifier = Modifier,
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
-	quickStartViewModel: QuickStartViewModel = viewModel(
-		factory = QuickStartViewModelFactory(
+	context: Context = LocalContext.current,
+	quickStartViewModel: QuickStartViewModel = viewModel {
+		QuickStartViewModel(
 			TimerSettingsRepository(
 				TimerSettingsLocalDataSource(
-					LocalContext.current.timerSettingsDataStore,
+					context.timerSettingsDataStore,
 					Dispatchers.Default
 				)
 			),
 			StoredTimeIntervalRepository(
-				StoredTimeIntervalLocalDataSource(LocalContext.current.storedTimeIntervalsDataStore)
+				StoredTimeIntervalLocalDataSource(context.storedTimeIntervalsDataStore)
 			)
 		)
-	)
+	}
 ) {
 	val uiState by quickStartViewModel.uiState.collectAsStateWithLifecycle()
 	if (uiState.isLoading) {

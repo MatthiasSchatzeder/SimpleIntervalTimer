@@ -2,18 +2,10 @@ package com.example.simpleintervaltimer.timer.presentation.components.time_inter
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-class TimeIntervalInputViewModelFactory(
-	val initialTimeInterval: TimeInterval
-) : ViewModelProvider.Factory {
-	@Suppress("UNCHECKED_CAST")
-	override fun <T : ViewModel> create(modelClass: Class<T>): T = TimeIntervalInputViewModel(initialTimeInterval) as T
-}
 
 class TimeIntervalInputViewModel(
 	initialTimeInterval: TimeInterval
