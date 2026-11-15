@@ -33,7 +33,6 @@ internal class AppNavigationState(val backStack: NavBackStack<NavKey>) {
 	fun navigate(route: NavKey) {
 		if (route == currentRoute) return
 		if (AppTab.entries.any { it.route == route }) {
-			// Keep Home at the base so Back from My Intervals returns Home.
 			while (backStack.size > 1) backStack.removeLastOrNull()
 			if (route != HomeRoute) backStack.add(route)
 		} else {

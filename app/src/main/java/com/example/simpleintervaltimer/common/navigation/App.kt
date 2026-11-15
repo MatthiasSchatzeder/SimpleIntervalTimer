@@ -2,20 +2,26 @@ package com.example.simpleintervaltimer.common.navigation
 
 import android.content.pm.ActivityInfo
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,43 +42,87 @@ import com.example.simpleintervaltimer.timer.presentation.timer.TimerScreen
 @Composable
 fun App() {
 	val navigationState = rememberAppNavigationState()
-	val entries = entryProvider {
-		entry<HomeRoute> {
-			HomeScreen(onStartTimer = { navigationState.navigate(TimerRoute(it)) })
-		}
-		entry<IntervalListRoute> {
-			IntervalListScreen(
-				onStartTimer = { navigationState.navigate(TimerRoute(it)) },
-				onEditTimeInterval = { navigationState.navigate(EditStoredTimeIntervalRoute(it)) }
-			)
-		}
-		entry<EditStoredTimeIntervalRoute> { route ->
-			EditStoredTimeIntervalScreen(
-				storedTimeIntervalId = route.storedTimeIntervalId,
-				onEditFinished = navigationState::goBack
-			)
-		}
-		entry<TimerRoute> { route ->
-			TimerScreen(timeInterval = route.timeInterval, onEndTimer = navigationState::goBack)
+	val timerTransition = fadeIn(tween(250)) togetherWith fadeOut(tween(250))
+	LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+	NavDisplay(
+		backStack = navigationState.backStack,
+		entryProvider = entryProvider {
+			entry<HomeRoute> {
+				TabScaffold(AppTab.HOME, navigationState::navigate) {
+					HomeScreen(onStartTimer = { navigationState.navigate(TimerRoute(it)) })
+				}
+			}
+			entry<IntervalListRoute> {
+				TabScaffold(AppTab.INTERVAL_LIST, navigationState::navigate) {
+					IntervalListScreen(
+						onStartTimer = { navigationState.navigate(TimerRoute(it)) },
+						onEditTimeInterval = { navigationState.navigate(EditStoredTimeIntervalRoute(it)) }
+					)
+				}
+			}
+			entry<EditStoredTimeIntervalRoute> { route ->
+				FullScreen {
+					EditStoredTimeIntervalScreen(
+						storedTimeIntervalId = route.storedTimeIntervalId,
+						onEditFinished = navigationState::goBack
+					)
+				}
+			}
+			entry<TimerRoute>(
+				metadata = NavDisplay.transitionSpec { timerTransition } +
+						NavDisplay.popTransitionSpec { timerTransition } +
+						NavDisplay.predictivePopTransitionSpec { timerTransition }
+			) { route ->
+				FullScreen {
+					TimerScreen(timeInterval = route.timeInterval, onEndTimer = navigationState::goBack)
+				}
+			}
+		},
+		entryDecorators = listOf(
+			rememberSaveableStateHolderNavEntryDecorator(),
+			rememberViewModelStoreNavEntryDecorator()
+		),
+		onBack = navigationState::goBack,
+		modifier = Modifier.fillMaxSize(),
+		transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+		popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+		predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None }
+	)
+}
+
+@Composable
+private fun TabScaffold(
+	selectedTab: AppTab,
+	onNavigate: (NavKey) -> Unit,
+	content: @Composable () -> Unit
+) {
+	Scaffold(
+		modifier = Modifier.fillMaxSize(),
+		bottomBar = { BottomNavBar(selectedTab, onNavigate) }
+	) { innerPadding ->
+		Box(
+			Modifier
+				.padding(innerPadding)
+				.consumeWindowInsets(innerPadding)
+		) {
+			content()
 		}
 	}
-	Scaffold(
-		bottomBar = { BottomNavBar(navigationState) }
-	) { innerPadding ->
-		LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
-		NavDisplay(
-			backStack = navigationState.backStack,
-			entryProvider = entries,
-			entryDecorators = listOf(
-				rememberSaveableStateHolderNavEntryDecorator(),
-				rememberViewModelStoreNavEntryDecorator()
-			),
-			onBack = navigationState::goBack,
-			modifier = Modifier.padding(innerPadding),
-			transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
-			popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
-			predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None }
-		)
+}
+
+@Composable
+private fun FullScreen(content: @Composable () -> Unit) {
+	Surface(
+		modifier = Modifier.fillMaxSize(),
+		color = MaterialTheme.colorScheme.background
+	) {
+		Box(
+			Modifier
+				.fillMaxSize()
+				.safeDrawingPadding()
+		) {
+			content()
+		}
 	}
 }
 
@@ -82,21 +132,15 @@ internal enum class AppTab(@StringRes val nameRes: Int, val route: NavKey, val i
 }
 
 @Composable
-private fun BottomNavBar(navigationState: AppNavigationState) {
-	AnimatedVisibility(
-		visible = AppTab.entries.any { it.route == navigationState.currentRoute },
-		enter = expandVertically(),
-		exit = shrinkVertically()
-	) {
-		NavigationBar {
-			AppTab.entries.forEach { tab ->
-				NavigationBarItem(
-					label = { Text(stringResource(tab.nameRes)) },
-					icon = { Icon(tab.icon, stringResource(tab.nameRes)) },
-					selected = navigationState.currentRoute == tab.route,
-					onClick = { navigationState.navigate(tab.route) }
-				)
-			}
+private fun BottomNavBar(selectedTab: AppTab, onNavigate: (NavKey) -> Unit) {
+	NavigationBar {
+		AppTab.entries.forEach { tab ->
+			NavigationBarItem(
+				label = { Text(stringResource(tab.nameRes)) },
+				icon = { Icon(tab.icon, stringResource(tab.nameRes)) },
+				selected = selectedTab == tab,
+				onClick = { onNavigate(tab.route) }
+			)
 		}
 	}
 }
