@@ -1,6 +1,5 @@
 package com.example.simpleintervaltimer.timer.presentation.home
 
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,23 +33,20 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
-import com.example.simpleintervaltimer.timer.data.data_sources.StoredTimeIntervalLocalDataSource
-import com.example.simpleintervaltimer.timer.data.data_sources.TimerSettingsLocalDataSource
-import com.example.simpleintervaltimer.timer.data.datastore.storedTimeIntervalsDataStore
-import com.example.simpleintervaltimer.timer.data.datastore.timerSettingsDataStore
-import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
-import com.example.simpleintervaltimer.timer.data.repositories.TimerSettingsRepository
+import com.example.simpleintervaltimer.timer.data.datastore.appDataStore
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
 import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
-import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun HomeScreen(
+	appDataRepository: AppDataRepository,
 	modifier: Modifier = Modifier,
 	onStartTimer: (timeInterval: TimeInterval) -> Unit
 ) {
 	QuickStartTimer(
+		appDataRepository = appDataRepository,
 		modifier = modifier,
 		onStartTimer = onStartTimer
 	)
@@ -60,19 +56,9 @@ fun HomeScreen(
 fun QuickStartTimer(
 	modifier: Modifier = Modifier,
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
-	context: Context = LocalContext.current,
+	appDataRepository: AppDataRepository,
 	quickStartViewModel: QuickStartViewModel = viewModel {
-		QuickStartViewModel(
-			TimerSettingsRepository(
-				TimerSettingsLocalDataSource(
-					context.timerSettingsDataStore,
-					Dispatchers.Default
-				)
-			),
-			StoredTimeIntervalRepository(
-				StoredTimeIntervalLocalDataSource(context.storedTimeIntervalsDataStore)
-			)
-		)
+		QuickStartViewModel(appDataRepository)
 	}
 ) {
 	val uiState by quickStartViewModel.uiState.collectAsStateWithLifecycle()
@@ -169,6 +155,6 @@ fun InputTextDialog(
 @Composable
 private fun HomeScreenPreview() {
 	SimpleIntervalTimerTheme {
-		HomeScreen(onStartTimer = {})
+		HomeScreen(AppDataRepository(LocalContext.current.appDataStore), onStartTimer = {})
 	}
 }

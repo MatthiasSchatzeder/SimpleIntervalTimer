@@ -1,6 +1,5 @@
 package com.example.simpleintervaltimer.timer.presentation.interval_list
 
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -41,10 +39,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
-import com.example.simpleintervaltimer.timer.data.data_sources.StoredTimeIntervalLocalDataSource
 import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
-import com.example.simpleintervaltimer.timer.data.datastore.storedTimeIntervalsDataStore
-import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
 import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
@@ -52,13 +48,9 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 @Composable
 fun IntervalListScreen(
 	modifier: Modifier = Modifier,
-	context: Context = LocalContext.current,
+	appDataRepository: AppDataRepository,
 	intervalListViewModel: IntervalListViewModel = viewModel {
-		IntervalListViewModel(
-			StoredTimeIntervalRepository(
-				StoredTimeIntervalLocalDataSource(context.storedTimeIntervalsDataStore)
-			)
-		)
+		IntervalListViewModel(appDataRepository)
 	},
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
 	onEditTimeInterval: (storedTimeIntervalId: String) -> Unit

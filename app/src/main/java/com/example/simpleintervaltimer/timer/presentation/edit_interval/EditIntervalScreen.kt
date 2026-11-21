@@ -1,6 +1,5 @@
 package com.example.simpleintervaltimer.timer.presentation.edit_interval
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -33,9 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
-import com.example.simpleintervaltimer.timer.data.data_sources.StoredTimeIntervalLocalDataSource
-import com.example.simpleintervaltimer.timer.data.datastore.storedTimeIntervalsDataStore
-import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.LoadingScreen
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
@@ -46,14 +42,9 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 fun EditStoredTimeIntervalScreen(
 	modifier: Modifier = Modifier,
 	storedTimeIntervalId: String,
-	context: Context = LocalContext.current,
+	appDataRepository: AppDataRepository,
 	editIntervalViewModel: EditIntervalViewModel = viewModel {
-		EditIntervalViewModel(
-			storedTimeIntervalId,
-			StoredTimeIntervalRepository(
-				StoredTimeIntervalLocalDataSource(context.storedTimeIntervalsDataStore)
-			)
-		)
+		EditIntervalViewModel(storedTimeIntervalId, appDataRepository)
 	},
 	onEditFinished: () -> Unit
 ) {

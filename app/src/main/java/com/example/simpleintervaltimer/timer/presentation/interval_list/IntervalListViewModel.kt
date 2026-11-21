@@ -3,7 +3,7 @@ package com.example.simpleintervaltimer.timer.presentation.interval_list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
-import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class IntervalListViewModel(
-	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
+	private val appDataRepository: AppDataRepository
 ) : ViewModel() {
 	private val _uiState = MutableStateFlow(UiState(isLoading = true))
 	val uiState = _uiState
@@ -19,7 +19,7 @@ class IntervalListViewModel(
 		.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState(isLoading = true))
 
 	private fun startCollectFromRepository() = viewModelScope.launch {
-		storedTimeIntervalRepository.storedTimeIntervalsFlow.collect { storedTimeIntervals ->
+		appDataRepository.storedTimeIntervals.collect { storedTimeIntervals ->
 			_uiState.value = _uiState.value.copy(isLoading = false, storedTimeIntervals = storedTimeIntervals)
 		}
 	}
@@ -37,7 +37,7 @@ class IntervalListViewModel(
 	fun deleteStoredTimeInterval(storedTimeInterval: StoredTimeInterval) {
 		setStoredTimeIntervalToDelete(null)
 		viewModelScope.launch {
-			storedTimeIntervalRepository.deleteStoredTimeInterval(storedTimeInterval)
+			appDataRepository.deleteStoredTimeInterval(storedTimeInterval.id)
 		}
 	}
 }

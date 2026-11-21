@@ -2,17 +2,14 @@ package com.example.simpleintervaltimer.timer.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
-import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
-import com.example.simpleintervaltimer.timer.data.repositories.TimerSettingsRepository
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class QuickStartViewModel(
-	private val timerSettingsRepository: TimerSettingsRepository,
-	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
+	private val appDataRepository: AppDataRepository
 ) : ViewModel() {
 	private val _uiState = MutableStateFlow(UiState())
 	val uiState: StateFlow<UiState> = _uiState
@@ -20,14 +17,10 @@ class QuickStartViewModel(
 	init {
 		viewModelScope.launch {
 			_uiState.value = UiState(isLoading = true)
-			timerSettingsRepository.timerSettingsFlow.collect {
-				_uiState.value = UiState(timeInterval = it.quickStartTimeInterval)
+			appDataRepository.quickStartTimeInterval.collect { interval ->
+				_uiState.value = _uiState.value.copy(isLoading = false, timeInterval = interval)
 			}
 		}
-	}
-
-	override fun onCleared() {
-		super.onCleared()
 	}
 
 	data class UiState(
@@ -50,31 +43,19 @@ class QuickStartViewModel(
 
 	fun saveInterval(intervalName: String) {
 		dismissNameInput()
-		persistQuickStartTimeInterval()
-		val intervalName = if (intervalName.isBlank()) {
-			DEFAULT_TIME_INTERVAL_NAME
-		} else intervalName
-		val timeInterval = _uiState.value.timeInterval
-		val storedTimeInterval = StoredTimeInterval(
-			name = intervalName,
-			workTime = timeInterval.workTime,
-			restTime = timeInterval.restTime,
-			intervals = timeInterval.intervals
-		)
+		val interval = _uiState.value.timeInterval
+		val name = intervalName.ifBlank { DEFAULT_TIME_INTERVAL_NAME }
 		viewModelScope.launch {
-			storedTimeIntervalRepository.addStoredTimeInterval(storedTimeInterval)
+			appDataRepository.saveQuickStartPreset(name, interval)
 		}
 	}
 
 	fun startTimer(onStartTimer: (timeInterval: TimeInterval) -> Unit) {
-		persistQuickStartTimeInterval()
-		onStartTimer(_uiState.value.timeInterval)
-	}
-
-	private fun persistQuickStartTimeInterval() {
+		val interval = _uiState.value.timeInterval
 		viewModelScope.launch {
-			timerSettingsRepository.updateQuickStartTimeInterval(_uiState.value.timeInterval)
+			appDataRepository.updateQuickStartTimeInterval(interval)
 		}
+		onStartTimer(interval)
 	}
 
 	companion object {

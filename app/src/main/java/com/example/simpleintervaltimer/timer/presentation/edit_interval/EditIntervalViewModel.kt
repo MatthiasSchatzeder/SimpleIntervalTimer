@@ -3,7 +3,7 @@ package com.example.simpleintervaltimer.timer.presentation.edit_interval
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
-import com.example.simpleintervaltimer.timer.data.repositories.StoredTimeIntervalRepository
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 class EditIntervalViewModel(
 	storedTimeIntervalId: String,
-	private val storedTimeIntervalRepository: StoredTimeIntervalRepository
+	private val appDataRepository: AppDataRepository
 ) : ViewModel() {
 	private lateinit var persistedStoredTimeInterval: StoredTimeInterval
 
@@ -20,7 +20,7 @@ class EditIntervalViewModel(
 
 	init {
 		viewModelScope.launch {
-			val storedTimeInterval = storedTimeIntervalRepository.getStoredTimeInterval(storedTimeIntervalId)
+			val storedTimeInterval = appDataRepository.getStoredTimeInterval(storedTimeIntervalId)
 			if (storedTimeInterval == null) {
 				throw IllegalStateException("Could not load time interval to edit")
 			}
@@ -78,7 +78,7 @@ class EditIntervalViewModel(
 				restTime = timeInterval.restTime,
 				intervals = timeInterval.intervals
 			)
-			storedTimeIntervalRepository.updateStoredTimeInterval(toUpdate)
+			appDataRepository.updateStoredTimeInterval(toUpdate)
 			persistedStoredTimeInterval = toUpdate
 			_uiState.value = _uiState.value.copy(isLoading = false)
 			onEditFinished()

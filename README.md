@@ -26,14 +26,9 @@ Kotlin support, with Kotlin 2.4.21 for the compiler and compiler plugins.
 
 ## Local storage
 
-Saved intervals are immutable, serializable records with UUID string identifiers.
-They are stored in `datastore/stored-time-intervals.json` in the app's private files
-directory. All screens share one DataStore instance, and inserts, edits and deletes
-use atomic `updateData` operations so concurrent changes do not overwrite each other.
-
-Existing quick-start settings continue to use `datastore/timer-settings.json`.
-Realm is no longer used: legacy Realm files are ignored, and saved intervals start
-empty after upgrading from a Realm-based version. There is no legacy-data import.
+The app stores the quick-start interval and saved presets in `datastore/app-data.json`
+in its private files directory. Each preset has a UUID. Saving a preset updates the
+list and the quick-start interval in one atomic DataStore write.
 
 ## Roadmap
 
