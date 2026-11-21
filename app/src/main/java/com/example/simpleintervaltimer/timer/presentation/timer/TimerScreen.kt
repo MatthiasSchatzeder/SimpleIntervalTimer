@@ -36,9 +36,11 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.common.presentation.KeepScreenOn
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.di.ExoPlayerProvider
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.domain.models.TimerSoundDefinition
+import com.example.simpleintervaltimer.timer.presentation.components.LoadingScreen
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.DONE
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.INIT
@@ -49,6 +51,7 @@ import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 @Composable
 fun TimerScreen(
 	timeInterval: TimeInterval,
+	appDataRepository: AppDataRepository,
 	context: Context = LocalContext.current,
 	timerViewModel: TimerViewModel = viewModel {
 		TimerViewModel(
@@ -60,7 +63,8 @@ fun TimerScreen(
 				R.raw.beep,
 				R.raw.end_interval_beep,
 				R.raw.end_timer_beep
-			)
+			),
+			appDataRepository
 		)
 	},
 	onEndTimer: () -> Unit
@@ -79,11 +83,16 @@ fun TimerScreen(
 		onConfirm = { timerViewModel.requestEndTimer(forceEnd = true, onEndTimer = onEndTimer) },
 		onDismissRequest = { timerViewModel.dismissCloseTimerDialog() }
 	)
+	val volumeLevel = uiState.volumeLevel
+	if (volumeLevel == null) {
+		LoadingScreen()
+		return
+	}
 	Timer(
 		remainingIntervals = uiState.getRemainingIntervalsText(context),
 		showDoneMessage = uiState.intervalState == DONE,
 		showVolumeSlider = uiState.showVolumeSlider,
-		volumeLevel = uiState.volumeLevel,
+		volumeLevel = volumeLevel,
 		percentageDone = uiState.percentageDone,
 		stateColor = uiState.intervalState.toStateColor(),
 		time = uiState.getRemainingTimeFormatted(),
@@ -93,7 +102,8 @@ fun TimerScreen(
 		onPauseResumeButtonClick = timerViewModel::pauseOrResumeTimer,
 		onEndTimerButtonClick = { timerViewModel.requestEndTimer(onEndTimer = onEndTimer) },
 		onVolumeControlToggle = timerViewModel::toggleVolumeControl,
-		onVolumeChange = timerViewModel::setVolume
+		onVolumeChange = timerViewModel::setVolume,
+		onVolumeChangeFinished = timerViewModel::saveVolume
 	)
 }
 
@@ -133,7 +143,8 @@ private fun Timer(
 	onPauseResumeButtonClick: () -> Unit,
 	onEndTimerButtonClick: () -> Unit,
 	onVolumeControlToggle: () -> Unit,
-	onVolumeChange: (Float) -> Unit
+	onVolumeChange: (Float) -> Unit,
+	onVolumeChangeFinished: () -> Unit
 ) {
 	ConstraintLayout(modifier = modifier.fillMaxSize()) {
 		val (constRefIconButtonCloseTimer,
@@ -202,7 +213,8 @@ private fun Timer(
 						end.linkTo(parent.end, margin = 20.dp)
 						width = Dimension.fillToConstraints
 					},
-				onValueChange = onVolumeChange
+				onValueChange = onVolumeChange,
+				onValueChangeFinished = onVolumeChangeFinished
 			)
 		}
 		Text(
@@ -308,6 +320,7 @@ fun TimerPreview() {
 			onEndTimerButtonClick = {},
 			onVolumeControlToggle = {},
 			onVolumeChange = {},
+			onVolumeChangeFinished = {},
 			showVolumeSlider = false,
 			volumeLevel = 0.5f
 		)

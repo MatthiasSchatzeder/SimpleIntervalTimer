@@ -80,7 +80,11 @@ fun App() {
 						NavDisplay.predictivePopTransitionSpec { timerTransition }
 			) { route ->
 				FullScreen {
-					TimerScreen(timeInterval = route.timeInterval, onEndTimer = navigationState::goBack)
+					TimerScreen(
+						timeInterval = route.timeInterval,
+						appDataRepository = application.appDataRepository,
+						onEndTimer = navigationState::goBack
+					)
 				}
 			}
 		},

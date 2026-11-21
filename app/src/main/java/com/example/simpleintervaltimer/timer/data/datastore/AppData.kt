@@ -21,7 +21,8 @@ val Context.appDataStore by dataStore(
 @Serializable
 data class AppData(
 	val quickStartTimeInterval: TimeInterval = TimeInterval(30_000, 30_000, 10),
-	val storedTimeIntervals: List<StoredTimeInterval> = emptyList()
+	val storedTimeIntervals: List<StoredTimeInterval> = emptyList(),
+	val volumeLevel: Float = 1f
 )
 
 @Serializable

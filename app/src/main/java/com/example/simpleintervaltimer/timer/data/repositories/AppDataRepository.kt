@@ -12,6 +12,12 @@ class AppDataRepository(private val dataStore: DataStore<AppData>) {
 	val quickStartTimeInterval = dataStore.data.map { it.quickStartTimeInterval }.distinctUntilChanged()
 	val storedTimeIntervals = dataStore.data.map { it.storedTimeIntervals }.distinctUntilChanged()
 
+	suspend fun getVolumeLevel(): Float = dataStore.data.first().volumeLevel
+
+	suspend fun updateVolumeLevel(volumeLevel: Float) {
+		dataStore.updateData { it.copy(volumeLevel = volumeLevel) }
+	}
+
 	suspend fun updateQuickStartTimeInterval(interval: TimeInterval) {
 		dataStore.updateData { it.copy(quickStartTimeInterval = interval) }
 	}

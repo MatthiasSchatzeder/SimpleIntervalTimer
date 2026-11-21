@@ -2,11 +2,13 @@ package com.example.simpleintervaltimer.timer.presentation.timer
 
 import android.os.CountDownTimer
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.example.simpleintervaltimer.common.helper.getDisplayMillis
 import com.example.simpleintervaltimer.common.helper.getDisplayMinutes
 import com.example.simpleintervaltimer.common.helper.getDisplaySeconds
+import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.di.ExoPlayerProvider
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.domain.models.TimerSoundDefinition
@@ -17,11 +19,13 @@ import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.I
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class TimerViewModel(
 	private val timeInterval: TimeInterval,
 	private val player: ExoPlayer,
-	private val soundDefinition: TimerSoundDefinition
+	private val soundDefinition: TimerSoundDefinition,
+	private val appDataRepository: AppDataRepository
 ) : ViewModel() {
 	private lateinit var timer: CountDownTimer
 	private var soundTriggerSecond: Int = INITIAL_SOUND_TRIGGER_SECOND
@@ -32,11 +36,14 @@ class TimerViewModel(
 
 	override fun onCleared() {
 		super.onCleared()
-		timer.cancel()
+		if (::timer.isInitialized) timer.cancel()
 	}
 
 	init {
-		startTimer(DEFAULT_PREPARE_TIME)
+		viewModelScope.launch {
+			setVolume(appDataRepository.getVolumeLevel())
+			startTimer(DEFAULT_PREPARE_TIME)
+		}
 	}
 
 	private fun startTimer(startTime: Long) {
@@ -145,6 +152,11 @@ class TimerViewModel(
 		player.volume = volume
 	}
 
+	fun saveVolume() {
+		val volumeLevel = _uiState.value.volumeLevel ?: return
+		viewModelScope.launch { appDataRepository.updateVolumeLevel(volumeLevel) }
+	}
+
 	private fun playSound(sound: MediaItem) {
 		player.stop()
 		player.setMediaItem(sound)
@@ -158,7 +170,7 @@ class TimerViewModel(
 
 	data class TimerUiState(
 		val showVolumeSlider: Boolean = false,
-		val volumeLevel: Float = 1f, // ToDo: persist in settings
+		val volumeLevel: Float? = null,
 		val remainingTime: Long = DEFAULT_PREPARE_TIME,
 		val percentageDone: Float = 0.0f,
 		val remainingIntervals: Int = 0,
