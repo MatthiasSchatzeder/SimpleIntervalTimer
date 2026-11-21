@@ -1,6 +1,7 @@
 package com.example.simpleintervaltimer.common.navigation
 
 import android.content.pm.ActivityInfo
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -25,7 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -126,9 +124,9 @@ private fun FullScreen(content: @Composable () -> Unit) {
 	}
 }
 
-internal enum class AppTab(@StringRes val nameRes: Int, val route: NavKey, val icon: ImageVector) {
-	HOME(R.string.home, HomeRoute, Icons.Filled.Home),
-	INTERVAL_LIST(R.string.my_intervals, IntervalListRoute, Icons.AutoMirrored.Filled.List)
+internal enum class AppTab(@StringRes val nameRes: Int, val route: NavKey, @DrawableRes val iconRes: Int) {
+	HOME(R.string.home, HomeRoute, R.drawable.ic_home),
+	INTERVAL_LIST(R.string.my_intervals, IntervalListRoute, R.drawable.ic_list)
 }
 
 @Composable
@@ -137,7 +135,7 @@ private fun BottomNavBar(selectedTab: AppTab, onNavigate: (NavKey) -> Unit) {
 		AppTab.entries.forEach { tab ->
 			NavigationBarItem(
 				label = { Text(stringResource(tab.nameRes)) },
-				icon = { Icon(tab.icon, stringResource(tab.nameRes)) },
+				icon = { Icon(painterResource(tab.iconRes), stringResource(tab.nameRes)) },
 				selected = selectedTab == tab,
 				onClick = { onNavigate(tab.route) }
 			)

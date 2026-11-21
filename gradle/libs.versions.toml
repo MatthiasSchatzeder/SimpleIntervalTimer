@@ -15,7 +15,6 @@ mockk = "1.14.12"
 navigation3 = "1.2.2"
 
 [libraries]
-androidx-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleVersion" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
