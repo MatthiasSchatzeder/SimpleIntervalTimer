@@ -87,7 +87,7 @@ fun TimerScreen(
 		stateColor = uiState.intervalState.toStateColor(),
 		time = uiState.getRemainingTimeFormatted(),
 		stateNameRes = uiState.intervalState.getStateStringRes(),
-		pauseResumeButtonIconResource = if (uiState.isTimerRunning) R.drawable.ic_pause else R.drawable.ic_play,
+		pauseResumeButtonIconResource = if (uiState.isTimerRunning) R.drawable.ic_pause else R.drawable.ic_play_arrow,
 		pauseResumeButtonContentDescriptionRes = if (uiState.isTimerRunning) R.string.pause else R.string.resume,
 		onPauseResumeButtonClick = timerViewModel::pauseOrResumeTimer,
 		onEndTimerButtonClick = { timerViewModel.requestEndTimer(onEndTimer = onEndTimer) },

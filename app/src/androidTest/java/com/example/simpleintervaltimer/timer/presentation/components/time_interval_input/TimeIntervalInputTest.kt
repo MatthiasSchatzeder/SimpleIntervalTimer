@@ -48,10 +48,8 @@ class TimeIntervalInputTest {
 	}
 
 	private val intervalsLabelText = hasText(context.getString(R.string.intervals))
-	private val decreaseIntervalsButton =
-		hasContentDescription(context.getString(R.string.decrease_intervals)) and hasClickAction()
-	private val increaseIntervalsButton =
-		hasContentDescription(context.getString(R.string.increase_intervals)) and hasClickAction()
+	private val decreaseIntervalsButton = hasContentDescription(context.getString(R.string.decrease_intervals)) and hasClickAction()
+	private val increaseIntervalsButton = hasContentDescription(context.getString(R.string.increase_intervals)) and hasClickAction()
 	private val intervalsTextField = hasAnySibling(decreaseIntervalsButton) and
 			hasAnySibling(increaseIntervalsButton) and
 			hasSetTextAction()
