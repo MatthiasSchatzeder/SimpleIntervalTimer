@@ -43,7 +43,7 @@ import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
-import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
+import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 @Composable
 internal fun IntervalListScreen(
@@ -224,7 +224,7 @@ private fun HorizontalNameValuePair(
 @Preview
 @Composable
 fun StoredTimeIntervalCardPreview() {
-	SimpleIntervalTimerTheme {
+	AppTheme {
 		val storedTimeInterval = StoredTimeInterval(
 			name = "My Time Interval",
 			workTime = 10000L,

@@ -35,7 +35,7 @@ import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
-import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
+import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 @Composable
 internal fun HomeScreen(
@@ -152,7 +152,7 @@ fun InputTextDialog(
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
-	SimpleIntervalTimerTheme {
+	AppTheme {
 		HomeScreen(
 			modifier = Modifier,
 			timeInterval = HomeViewModel.UiState().timeInterval,

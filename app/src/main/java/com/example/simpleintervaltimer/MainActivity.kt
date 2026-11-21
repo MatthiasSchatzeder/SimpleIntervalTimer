@@ -8,7 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.example.simpleintervaltimer.common.navigation.App
-import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
+import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
 		super.onCreate(savedInstanceState)
 
 		setContent {
-			SimpleIntervalTimerTheme {
+			AppTheme {
 				Surface(
 					modifier = Modifier.fillMaxSize(),
 					color = MaterialTheme.colorScheme.background

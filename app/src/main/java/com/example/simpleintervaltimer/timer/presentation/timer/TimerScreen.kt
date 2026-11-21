@@ -46,7 +46,7 @@ import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.I
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.INIT
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.REST
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.WORK
-import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
+import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 @Composable
 fun TimerScreen(
@@ -306,7 +306,7 @@ private fun ProgressTimer(
 @Preview
 @Composable
 fun TimerPreview() {
-	SimpleIntervalTimerTheme {
+	AppTheme {
 		Timer(
 			showDoneMessage = false,
 			remainingIntervals = "10",
