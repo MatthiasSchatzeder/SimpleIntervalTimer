@@ -6,7 +6,9 @@ plugins {
 
 android {
 	namespace = "com.example.simpleintervaltimer"
-	compileSdk = 37
+	compileSdk {
+		version = release(37) { minorApiLevel = 1 }
+	}
 
 	defaultConfig {
 		applicationId = "com.example.simpleintervaltimer"
@@ -16,15 +18,9 @@ android {
 		versionName = "1.0"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-		vectorDrawables {
-			useSupportLibrary = true
-		}
 	}
 
 	buildTypes {
-		debug {
-			isMinifyEnabled = false
-		}
 		create("staging") {
 			isMinifyEnabled = true
 			proguardFiles(
@@ -41,22 +37,11 @@ android {
 		}
 	}
 	compileOptions {
-		sourceCompatibility = JavaVersion.VERSION_17
-		targetCompatibility = JavaVersion.VERSION_17
+		sourceCompatibility = JavaVersion.VERSION_21
+		targetCompatibility = JavaVersion.VERSION_21
 	}
 	buildFeatures {
 		compose = true
-	}
-	packaging {
-		resources {
-			excludes += "/META-INF/{AL2.0,LGPL2.1}"
-		}
-	}
-}
-
-kotlin {
-	compilerOptions {
-		jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
 	}
 }
 
@@ -79,7 +64,6 @@ dependencies {
 	implementation(libs.kotlinx.serialization.json)
 
 	// Lifecycle
-	implementation(libs.androidx.lifecycle.runtime.ktx)
 	implementation(libs.androidx.lifecycle.runtime.compose)
 	implementation(libs.androidx.lifecycle.viewmodel.compose)
 	implementation(libs.androidx.lifecycle.viewmodel.navigation3)
@@ -90,8 +74,8 @@ dependencies {
 	// Testing
 	testImplementation(libs.junit)
 	testImplementation(libs.mockk)
+	androidTestImplementation(platform(libs.androidx.compose.bom))
 	androidTestImplementation(libs.androidx.junit)
-	androidTestImplementation(libs.androidx.espresso.core)
 	androidTestImplementation(libs.androidx.ui.test.junit4)
 	debugImplementation(libs.androidx.ui.tooling)
 	debugImplementation(libs.androidx.ui.test.manifest)
