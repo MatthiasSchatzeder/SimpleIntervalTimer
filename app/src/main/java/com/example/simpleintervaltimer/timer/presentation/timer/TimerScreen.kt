@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -184,13 +185,16 @@ private fun Timer(
 			content = {
 				Icon(
 					modifier = Modifier.size(48.dp),
-					painter = painterResource(R.drawable.ic_notifications),
+					painter = painterResource(R.drawable.ic_volume_up),
 					contentDescription = null
 				)
 			}
 		)
 		if (showVolumeSlider) {
+			val sliderState = rememberSliderState(value = volumeLevel)
+			sliderState.value = volumeLevel
 			Slider(
+				state = sliderState,
 				modifier = Modifier
 					.constrainAs(constRefVolumeSlider) {
 						top.linkTo(constRefIconButtonVolume.bottom, margin = 8.dp)
@@ -198,7 +202,6 @@ private fun Timer(
 						end.linkTo(parent.end, margin = 20.dp)
 						width = Dimension.fillToConstraints
 					},
-				value = volumeLevel,
 				onValueChange = onVolumeChange
 			)
 		}
