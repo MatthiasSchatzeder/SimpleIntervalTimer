@@ -39,14 +39,14 @@ import com.example.simpleintervaltimer.timer.presentation.components.time_interv
 import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 
 @Composable
-fun EditStoredTimeIntervalScreen(
-	modifier: Modifier = Modifier,
-	storedTimeIntervalId: String,
+internal fun EditStoredTimeIntervalScreen(
 	appDataRepository: AppDataRepository,
+	storedTimeIntervalId: String,
+	onEditFinished: () -> Unit,
+	modifier: Modifier = Modifier,
 	editIntervalViewModel: EditIntervalViewModel = viewModel {
 		EditIntervalViewModel(storedTimeIntervalId, appDataRepository)
-	},
-	onEditFinished: () -> Unit
+	}
 ) {
 	BackHandler {
 		editIntervalViewModel.cancelEdit(onEditFinished)

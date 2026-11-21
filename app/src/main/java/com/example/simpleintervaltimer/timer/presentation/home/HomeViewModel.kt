@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class QuickStartViewModel(
+class HomeViewModel(
 	private val appDataRepository: AppDataRepository
 ) : ViewModel() {
 	private val _uiState = MutableStateFlow(UiState())

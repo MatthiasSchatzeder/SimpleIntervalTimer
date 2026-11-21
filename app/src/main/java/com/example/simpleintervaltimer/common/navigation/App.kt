@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -30,16 +31,17 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.simpleintervaltimer.MainApplication
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.common.presentation.LockScreenOrientation
-import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.presentation.edit_interval.EditStoredTimeIntervalScreen
 import com.example.simpleintervaltimer.timer.presentation.home.HomeScreen
 import com.example.simpleintervaltimer.timer.presentation.interval_list.IntervalListScreen
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerScreen
 
 @Composable
-fun App(appDataRepository: AppDataRepository) {
+fun App() {
+	val application = LocalContext.current.applicationContext as MainApplication
 	val navigationState = rememberAppNavigationState()
 	val timerTransition = fadeIn(tween(250)) togetherWith fadeOut(tween(250))
 	LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
@@ -48,13 +50,16 @@ fun App(appDataRepository: AppDataRepository) {
 		entryProvider = entryProvider {
 			entry<HomeRoute> {
 				TabScaffold(AppTab.HOME, navigationState::navigate) {
-					HomeScreen(appDataRepository, onStartTimer = { navigationState.navigate(TimerRoute(it)) })
+					HomeScreen(
+						appDataRepository = application.appDataRepository,
+						onStartTimer = { navigationState.navigate(TimerRoute(it)) }
+					)
 				}
 			}
 			entry<IntervalListRoute> {
 				TabScaffold(AppTab.INTERVAL_LIST, navigationState::navigate) {
 					IntervalListScreen(
-						appDataRepository = appDataRepository,
+						appDataRepository = application.appDataRepository,
 						onStartTimer = { navigationState.navigate(TimerRoute(it)) },
 						onEditTimeInterval = { navigationState.navigate(EditStoredTimeIntervalRoute(it)) }
 					)
@@ -63,7 +68,7 @@ fun App(appDataRepository: AppDataRepository) {
 			entry<EditStoredTimeIntervalRoute> { route ->
 				FullScreen {
 					EditStoredTimeIntervalScreen(
-						appDataRepository = appDataRepository,
+						appDataRepository = application.appDataRepository,
 						storedTimeIntervalId = route.storedTimeIntervalId,
 						onEditFinished = navigationState::goBack
 					)

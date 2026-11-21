@@ -46,14 +46,14 @@ import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfi
 import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 
 @Composable
-fun IntervalListScreen(
-	modifier: Modifier = Modifier,
+internal fun IntervalListScreen(
 	appDataRepository: AppDataRepository,
+	onStartTimer: (timeInterval: TimeInterval) -> Unit,
+	onEditTimeInterval: (storedTimeIntervalId: String) -> Unit,
+	modifier: Modifier = Modifier,
 	intervalListViewModel: IntervalListViewModel = viewModel {
 		IntervalListViewModel(appDataRepository)
-	},
-	onStartTimer: (timeInterval: TimeInterval) -> Unit,
-	onEditTimeInterval: (storedTimeIntervalId: String) -> Unit
+	}
 ) {
 	val uiState by intervalListViewModel.uiState.collectAsStateWithLifecycle()
 	Box(

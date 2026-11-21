@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -33,43 +32,46 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
-import com.example.simpleintervaltimer.timer.data.datastore.appDataStore
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
 import com.example.simpleintervaltimer.ui.theme.SimpleIntervalTimerTheme
 
 @Composable
-fun HomeScreen(
+internal fun HomeScreen(
 	appDataRepository: AppDataRepository,
-	modifier: Modifier = Modifier,
-	onStartTimer: (timeInterval: TimeInterval) -> Unit
-) {
-	QuickStartTimer(
-		appDataRepository = appDataRepository,
-		modifier = modifier,
-		onStartTimer = onStartTimer
-	)
-}
-
-@Composable
-fun QuickStartTimer(
-	modifier: Modifier = Modifier,
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
-	appDataRepository: AppDataRepository,
-	quickStartViewModel: QuickStartViewModel = viewModel {
-		QuickStartViewModel(appDataRepository)
+	modifier: Modifier = Modifier,
+	homeViewModel: HomeViewModel = viewModel {
+		HomeViewModel(appDataRepository)
 	}
 ) {
-	val uiState by quickStartViewModel.uiState.collectAsStateWithLifecycle()
+	val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 	if (uiState.isLoading) {
 		return
 	}
 	InputTextDialog(
 		showDialog = uiState.showNameInput,
-		onDismissRequest = { quickStartViewModel.dismissNameInput() },
-		onConfirm = { name -> quickStartViewModel.saveInterval(name) }
+		onDismissRequest = { homeViewModel.dismissNameInput() },
+		onConfirm = { name -> homeViewModel.saveInterval(name) }
 	)
+	HomeScreen(
+		modifier = modifier,
+		timeInterval = uiState.timeInterval,
+		onIntervalChanged = homeViewModel::setInterval,
+		onSave = homeViewModel::showNameInput,
+		onStart = { homeViewModel.startTimer(onStartTimer) }
+	)
+}
+
+@Composable
+private fun HomeScreen(
+	modifier: Modifier,
+	timeInterval: TimeInterval,
+	onIntervalChanged: (TimeInterval) -> Unit,
+	onSave: () -> Unit,
+	onStart: () -> Unit
+) {
 	Column(
 		modifier = modifier
 			.fillMaxSize()
@@ -78,16 +80,14 @@ fun QuickStartTimer(
 		verticalArrangement = Arrangement.Center
 	) {
 		TimeIntervalInput(
-			initialTimeInterval = uiState.timeInterval,
-			onTimeIntervalChanged = {
-				quickStartViewModel.setInterval(it)
-			}
+			initialTimeInterval = timeInterval,
+			onTimeIntervalChanged = onIntervalChanged
 		)
 		Spacer(modifier = Modifier.height(8.dp))
 		TextButton(
 			modifier = Modifier
 				.align(Alignment.End),
-			onClick = { quickStartViewModel.showNameInput() }
+			onClick = onSave
 		) {
 			Icon(
 				painter = painterResource(R.drawable.ic_save),
@@ -99,9 +99,7 @@ fun QuickStartTimer(
 		Spacer(modifier = Modifier.height(8.dp))
 		Button(
 			modifier = Modifier.fillMaxWidth(),
-			onClick = {
-				quickStartViewModel.startTimer(onStartTimer)
-			}
+			onClick = onStart
 		) {
 			Text(
 				text = stringResource(R.string.start_timer),
@@ -155,6 +153,12 @@ fun InputTextDialog(
 @Composable
 private fun HomeScreenPreview() {
 	SimpleIntervalTimerTheme {
-		HomeScreen(AppDataRepository(LocalContext.current.appDataStore), onStartTimer = {})
+		HomeScreen(
+			modifier = Modifier,
+			timeInterval = HomeViewModel.UiState().timeInterval,
+			onIntervalChanged = {},
+			onSave = {},
+			onStart = {}
+		)
 	}
 }
