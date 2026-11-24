@@ -120,10 +120,9 @@ internal fun TimerScreen(
 				if (duration > 0) (1f - remaining.longValue.toFloat() / duration).coerceIn(0f, 1f) else 1f
 			},
 			stateColor = when (workout.phase) {
-				Phase.PREPARE -> Color.Yellow
-				Phase.WORK -> Color.Green
-				Phase.REST -> Color.Blue
-				Phase.DONE -> Color.Cyan
+				Phase.PREPARE -> MaterialTheme.colorScheme.onSurfaceVariant
+				Phase.WORK, Phase.DONE -> MaterialTheme.colorScheme.primary
+				Phase.REST -> MaterialTheme.colorScheme.outline
 			},
 			time = if (seconds < 60) "%d,%d".format(seconds, tenths)
 			else "%d:%02d,%d".format(seconds / 60, seconds % 60, tenths),
@@ -290,7 +289,7 @@ fun TimerPreview() {
 			showDoneMessage = false,
 			remainingIntervals = "10",
 			progress = { 0.5f },
-			stateColor = Color.Green,
+			stateColor = MaterialTheme.colorScheme.primary,
 			time = "15,5",
 			stateNameRes = R.string.work,
 			pauseResumeButtonIconResource = R.drawable.ic_pause,
