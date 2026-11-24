@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,28 +57,34 @@ internal fun EditStoredTimeIntervalScreen(
 	val uiState by editIntervalViewModel.uiState.collectAsStateWithLifecycle()
 	val name = uiState.name
 	val initialTimeInterval = uiState.timeInterval
-	if (uiState.isLoading || name == null || initialTimeInterval == null) {
-		LoadingScreen(modifier)
-		return
+	Surface(
+		modifier = Modifier.fillMaxSize(),
+		color = MaterialTheme.colorScheme.background
+	) {
+		val contentModifier = Modifier.safeDrawingPadding().then(modifier)
+		if (uiState.isLoading || name == null || initialTimeInterval == null) {
+			LoadingScreen(contentModifier)
+			return@Surface
+		}
+		SimpleConfirmationDialog(
+			showDialog = uiState.showDiscardChangesDialog,
+			title = stringResource(R.string.discard_changes_title),
+			text = stringResource(R.string.discard_changes_message),
+			confirmButtonText = stringResource(R.string.discard),
+			dismissButtonText = stringResource(R.string.cancel),
+			onConfirm = onEditFinished,
+			onDismissRequest = { editIntervalViewModel.dismissDiscardChangesDialog() }
+		)
+		EditTimeInterval(
+			modifier = contentModifier,
+			name = name,
+			initialTimeInterval = initialTimeInterval,
+			onNameChanged = { editIntervalViewModel.onNameChanged(it) },
+			onTimeIntervalChanged = { editIntervalViewModel.onTimeIntervalChanged(it) },
+			onCancelRequested = { editIntervalViewModel.cancelEdit(onEditFinished) },
+			onSaveRequested = { editIntervalViewModel.saveChanges(onEditFinished) }
+		)
 	}
-	SimpleConfirmationDialog(
-		showDialog = uiState.showDiscardChangesDialog,
-		title = stringResource(R.string.discard_changes_title),
-		text = stringResource(R.string.discard_changes_message),
-		confirmButtonText = stringResource(R.string.discard),
-		dismissButtonText = stringResource(R.string.cancel),
-		onConfirm = onEditFinished,
-		onDismissRequest = { editIntervalViewModel.dismissDiscardChangesDialog() }
-	)
-	EditTimeInterval(
-		modifier = modifier,
-		name = name,
-		initialTimeInterval = initialTimeInterval,
-		onNameChanged = { editIntervalViewModel.onNameChanged(it) },
-		onTimeIntervalChanged = { editIntervalViewModel.onTimeIntervalChanged(it) },
-		onCancelRequested = { editIntervalViewModel.cancelEdit(onEditFinished) },
-		onSaveRequested = { editIntervalViewModel.saveChanges(onEditFinished) }
-	)
 }
 
 @Composable

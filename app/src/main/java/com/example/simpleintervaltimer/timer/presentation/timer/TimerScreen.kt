@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -53,85 +56,94 @@ import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 @Composable
 internal fun TimerScreen(
-	workout: Workout,
-	appDataRepository: AppDataRepository,
-	timerViewModel: TimerViewModel = viewModel { TimerViewModel(appDataRepository) }
+	workout: Workout?,
+	appDataRepository: AppDataRepository
 ) {
-	val context = LocalContext.current
-	val volumeLevel by timerViewModel.volumeLevel.collectAsStateWithLifecycle()
-	val showCloseDialog by timerViewModel.showCloseDialog.collectAsStateWithLifecycle()
-	val showVolumeSlider by timerViewModel.showVolumeSlider.collectAsStateWithLifecycle()
-	val done = workout.phase == Phase.DONE
-	val running = workout.deadline != null
-	val endAction = {
-		if (done) WorkoutService.end(context, workout) else timerViewModel.setCloseDialogVisible(true)
-	}
-	KeepScreenOn()
-	BackHandler(onBack = endAction)
-	SimpleConfirmationDialog(
-		showDialog = showCloseDialog,
-		title = stringResource(R.string.end_timer),
-		text = stringResource(R.string.end_timer_message),
-		confirmButtonText = stringResource(R.string.end),
-		dismissButtonText = stringResource(R.string.cancel),
-		onConfirm = {
-			timerViewModel.setCloseDialogVisible(false)
-			WorkoutService.end(context, workout)
-		},
-		onDismissRequest = { timerViewModel.setCloseDialogVisible(false) }
-	)
-	val volume = volumeLevel
-	if (volume == null) {
-		LoadingScreen()
-		return
-	}
-	val remaining = remember(workout) { mutableLongStateOf(workout.remaining()) }
-	val lifecycle = LocalLifecycleOwner.current.lifecycle
-	LaunchedEffect(workout, lifecycle) {
-		if (running) {
-			lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-				do {
-					withFrameNanos { remaining.longValue = workout.remaining() }
-				} while (remaining.longValue > 0)
+	Surface(
+		modifier = Modifier.fillMaxSize(),
+		color = MaterialTheme.colorScheme.background
+	) {
+		if (workout == null) return@Surface
+
+		val timerViewModel = viewModel { TimerViewModel(appDataRepository) }
+		val context = LocalContext.current
+		val volumeLevel by timerViewModel.volumeLevel.collectAsStateWithLifecycle()
+		val showCloseDialog by timerViewModel.showCloseDialog.collectAsStateWithLifecycle()
+		val showVolumeSlider by timerViewModel.showVolumeSlider.collectAsStateWithLifecycle()
+		val done = workout.phase == Phase.DONE
+		val running = workout.deadline != null
+		val endAction = {
+			if (done) WorkoutService.end(context, workout) else timerViewModel.setCloseDialogVisible(true)
+		}
+		KeepScreenOn()
+		BackHandler(onBack = endAction)
+		SimpleConfirmationDialog(
+			showDialog = showCloseDialog,
+			title = stringResource(R.string.end_timer),
+			text = stringResource(R.string.end_timer_message),
+			confirmButtonText = stringResource(R.string.end),
+			dismissButtonText = stringResource(R.string.cancel),
+			onConfirm = {
+				timerViewModel.setCloseDialogVisible(false)
+				WorkoutService.end(context, workout)
+			},
+			onDismissRequest = { timerViewModel.setCloseDialogVisible(false) }
+		)
+		val contentModifier = Modifier.safeDrawingPadding()
+		val volume = volumeLevel
+		if (volume == null) {
+			LoadingScreen(contentModifier)
+			return@Surface
+		}
+		val remaining = remember(workout) { mutableLongStateOf(workout.remaining()) }
+		val lifecycle = LocalLifecycleOwner.current.lifecycle
+		LaunchedEffect(workout, lifecycle) {
+			if (running) {
+				lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+					do {
+						withFrameNanos { remaining.longValue = workout.remaining() }
+					} while (remaining.longValue > 0)
+				}
 			}
 		}
+		val displayTenths by remember(remaining) { derivedStateOf { remaining.longValue / 100 } }
+		val seconds = displayTenths / 10
+		val tenths = displayTenths % 10
+		Timer(
+			modifier = contentModifier,
+			remainingIntervals = when (workout.remainingIntervals) {
+				0 -> ""
+				1 -> stringResource(R.string.last_interval)
+				else -> workout.remainingIntervals.toString()
+			},
+			showDoneMessage = done,
+			showVolumeSlider = showVolumeSlider,
+			volumeLevel = volume,
+			progress = {
+				val duration = workout.duration
+				if (duration > 0) (1f - remaining.longValue.toFloat() / duration).coerceIn(0f, 1f) else 1f
+			},
+			stateColor = when (workout.phase) {
+				Phase.PREPARE -> Color.Yellow
+				Phase.WORK -> Color.Green
+				Phase.REST -> Color.Blue
+				Phase.DONE -> Color.Cyan
+			},
+			time = if (seconds < 60) "%d,%d".format(seconds, tenths)
+			else "%d:%02d,%d".format(seconds / 60, seconds % 60, tenths),
+			stateNameRes = workout.phase.label,
+			pauseResumeButtonIconResource = if (running) R.drawable.ic_pause else R.drawable.ic_play_arrow,
+			pauseResumeButtonContentDescriptionRes = if (running) R.string.pause else R.string.resume,
+			onPauseResumeButtonClick = { WorkoutService.pauseOrResume(context, workout) },
+			onEndTimerButtonClick = endAction,
+			onVolumeControlToggle = timerViewModel::toggleVolumeSlider,
+			onVolumeChange = {
+				timerViewModel.setVolume(it)
+				WorkoutService.setVolume(context, workout, it)
+			},
+			onVolumeChangeFinished = timerViewModel::saveVolume
+		)
 	}
-	val displayTenths by remember(remaining) { derivedStateOf { remaining.longValue / 100 } }
-	val seconds = displayTenths / 10
-	val tenths = displayTenths % 10
-	Timer(
-		remainingIntervals = when (workout.remainingIntervals) {
-			0 -> ""
-			1 -> stringResource(R.string.last_interval)
-			else -> workout.remainingIntervals.toString()
-		},
-		showDoneMessage = done,
-		showVolumeSlider = showVolumeSlider,
-		volumeLevel = volume,
-		progress = {
-			val duration = workout.duration
-			if (duration > 0) (1f - remaining.longValue.toFloat() / duration).coerceIn(0f, 1f) else 1f
-		},
-		stateColor = when (workout.phase) {
-			Phase.PREPARE -> Color.Yellow
-			Phase.WORK -> Color.Green
-			Phase.REST -> Color.Blue
-			Phase.DONE -> Color.Cyan
-		},
-		time = if (seconds < 60) "%d,%d".format(seconds, tenths)
-		else "%d:%02d,%d".format(seconds / 60, seconds % 60, tenths),
-		stateNameRes = workout.phase.label,
-		pauseResumeButtonIconResource = if (running) R.drawable.ic_pause else R.drawable.ic_play_arrow,
-		pauseResumeButtonContentDescriptionRes = if (running) R.string.pause else R.string.resume,
-		onPauseResumeButtonClick = { WorkoutService.pauseOrResume(context, workout) },
-		onEndTimerButtonClick = endAction,
-		onVolumeControlToggle = timerViewModel::toggleVolumeSlider,
-		onVolumeChange = {
-			timerViewModel.setVolume(it)
-			WorkoutService.setVolume(context, workout, it)
-		},
-		onVolumeChangeFinished = timerViewModel::saveVolume
-	)
 }
 
 @Composable

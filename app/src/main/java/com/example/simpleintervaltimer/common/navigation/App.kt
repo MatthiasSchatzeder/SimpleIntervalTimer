@@ -17,13 +17,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,26 +85,21 @@ fun App() {
 				}
 			}
 			entry<EditStoredTimeIntervalRoute> { route ->
-				FullScreen {
-					EditStoredTimeIntervalScreen(
-						appDataRepository = application.appDataRepository,
-						storedTimeIntervalId = route.storedTimeIntervalId,
-						onEditFinished = navigationState::goBack
-					)
-				}
+				EditStoredTimeIntervalScreen(
+					appDataRepository = application.appDataRepository,
+					storedTimeIntervalId = route.storedTimeIntervalId,
+					onEditFinished = navigationState::goBack
+				)
 			}
 			entry<TimerRoute>(
 				metadata = NavDisplay.transitionSpec { timerTransition } +
 						NavDisplay.popTransitionSpec { timerTransition } +
 						NavDisplay.predictivePopTransitionSpec { timerTransition }
 			) {
-				FullScreen {
-					val current = workout ?: return@FullScreen
-					TimerScreen(
-						workout = current,
-						appDataRepository = application.appDataRepository
-					)
-				}
+				TimerScreen(
+					workout = workout,
+					appDataRepository = application.appDataRepository
+				)
 			}
 		},
 		entryDecorators = listOf(
@@ -136,22 +128,6 @@ private fun TabScaffold(
 			Modifier
 				.padding(innerPadding)
 				.consumeWindowInsets(innerPadding)
-		) {
-			content()
-		}
-	}
-}
-
-@Composable
-private fun FullScreen(content: @Composable () -> Unit) {
-	Surface(
-		modifier = Modifier.fillMaxSize(),
-		color = MaterialTheme.colorScheme.background
-	) {
-		Box(
-			Modifier
-				.fillMaxSize()
-				.safeDrawingPadding()
 		) {
 			content()
 		}
