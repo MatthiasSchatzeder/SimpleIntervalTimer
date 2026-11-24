@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +36,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
@@ -65,7 +65,7 @@ internal fun IntervalListScreen(
 			return@Box
 		}
 		if (uiState.storedTimeIntervals.isEmpty()) {
-			Text(text = "Nothing saved yet")
+			Text(text = "Nothing saved yet", style = MaterialTheme.typography.bodyLarge)
 			return@Box
 		}
 	}
@@ -116,8 +116,8 @@ private fun StoredTimeIntervalCard(
 	Card(modifier = modifier) {
 		Column(modifier = Modifier.padding(16.dp)) {
 			Text(
-				fontSize = 24.sp,
 				text = storedTimeInterval.name,
+				style = MaterialTheme.typography.titleLarge,
 				maxLines = 2,
 				overflow = TextOverflow.Ellipsis
 			)
@@ -205,6 +205,7 @@ private fun HorizontalNameValuePair(
 				.weight(1f)
 				.alpha(0.7f),
 			text = name,
+			style = MaterialTheme.typography.bodyMedium,
 			maxLines = 1,
 			overflow = TextOverflow.Ellipsis
 		)
@@ -213,6 +214,7 @@ private fun HorizontalNameValuePair(
 			modifier = Modifier
 				.weight(1f),
 			text = value,
+			style = MaterialTheme.typography.bodyMedium,
 			maxLines = 1,
 			textAlign = TextAlign.End
 		)

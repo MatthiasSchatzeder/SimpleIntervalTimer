@@ -30,14 +30,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -181,10 +178,7 @@ private fun Timer(
 			Text(
 				modifier = Modifier.align(Alignment.Center),
 				text = stringResource(R.string.done),
-				style = TextStyle(
-					fontSize = 70.sp,
-					fontWeight = FontWeight.Bold
-				)
+				style = MaterialTheme.typography.displayMedium
 			)
 			return@Box
 		}
@@ -230,10 +224,7 @@ private fun Timer(
 						.fillMaxWidth()
 						.padding(bottom = 20.dp),
 					text = remainingIntervals,
-					style = TextStyle(
-						fontSize = 40.sp,
-						fontWeight = FontWeight.Normal
-					),
+					style = MaterialTheme.typography.displaySmall,
 					textAlign = TextAlign.Center
 				)
 			}
@@ -251,10 +242,7 @@ private fun Timer(
 						.fillMaxWidth()
 						.padding(top = 20.dp),
 					text = stringResource(stateNameRes),
-					style = TextStyle(
-						fontSize = 70.sp,
-						fontWeight = FontWeight.Bold
-					),
+					style = MaterialTheme.typography.displayMedium,
 					textAlign = TextAlign.Center
 				)
 				Button(
@@ -287,10 +275,7 @@ private fun ProgressTimer(
 		)
 		Text(
 			text = timeString,
-			style = TextStyle(
-				fontSize = 80.sp,
-				fontWeight = FontWeight.SemiBold
-			)
+			style = MaterialTheme.typography.displayLarge
 		)
 	}
 }
