@@ -2,6 +2,7 @@ package com.example.simpleintervaltimer.timer.presentation.timer
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,8 +38,6 @@ import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -165,152 +164,128 @@ private fun Timer(
 	onVolumeChange: (Float) -> Unit,
 	onVolumeChangeFinished: () -> Unit
 ) {
-	ConstraintLayout(modifier = modifier.fillMaxSize()) {
-		val (constRefIconButtonCloseTimer,
-			constRefDoneMessage,
-			constRefIconButtonVolume,
-			constRefVolumeSlider,
-			constRefTextIntervalsLeft,
-			constRefProgressTimer,
-			constRefTextProgressState,
-			constRefButtonPauseResume
-		) = createRefs()
+	Box(modifier = modifier.fillMaxSize()) {
 		IconButton(
 			modifier = Modifier
-				.constrainAs(constRefIconButtonCloseTimer) {
-					start.linkTo(parent.start, margin = 8.dp)
-					top.linkTo(parent.top, margin = 8.dp)
-				},
-			onClick = onEndTimerButtonClick,
-			content = {
-				Icon(
-					modifier = Modifier.size(48.dp),
-					painter = painterResource(R.drawable.ic_close),
-					contentDescription = stringResource(R.string.end_timer)
-				)
-			}
-		)
+				.align(Alignment.TopStart)
+				.padding(start = 8.dp, top = 8.dp),
+			onClick = onEndTimerButtonClick
+		) {
+			Icon(
+				modifier = Modifier.size(48.dp),
+				painter = painterResource(R.drawable.ic_close),
+				contentDescription = stringResource(R.string.end_timer)
+			)
+		}
 		if (showDoneMessage) {
 			Text(
-				modifier = Modifier
-					.constrainAs(constRefDoneMessage) {
-						centerVerticallyTo(parent)
-						centerHorizontallyTo(parent)
-					},
+				modifier = Modifier.align(Alignment.Center),
 				text = stringResource(R.string.done),
 				style = TextStyle(
 					fontSize = 70.sp,
 					fontWeight = FontWeight.Bold
 				)
 			)
-			return@ConstraintLayout
+			return@Box
 		}
-		IconButton(
-			modifier = Modifier
-				.constrainAs(constRefIconButtonVolume) {
-					end.linkTo(parent.end, margin = 8.dp)
-					top.linkTo(parent.top, margin = 8.dp)
-				},
-			onClick = onVolumeControlToggle,
-			content = {
+
+		Column(
+			modifier = Modifier.align(Alignment.TopEnd),
+			horizontalAlignment = Alignment.End
+		) {
+			IconButton(
+				modifier = Modifier.padding(top = 8.dp, end = 8.dp),
+				onClick = onVolumeControlToggle
+			) {
 				Icon(
 					modifier = Modifier.size(48.dp),
 					painter = painterResource(R.drawable.ic_volume_up),
 					contentDescription = null
 				)
 			}
-		)
-		if (showVolumeSlider) {
-			val sliderState = rememberSliderState(value = volumeLevel)
-			sliderState.value = volumeLevel
-			Slider(
-				state = sliderState,
-				modifier = Modifier
-					.constrainAs(constRefVolumeSlider) {
-						top.linkTo(constRefIconButtonVolume.bottom, margin = 8.dp)
-						start.linkTo(parent.start, margin = 20.dp)
-						end.linkTo(parent.end, margin = 20.dp)
-						width = Dimension.fillToConstraints
-					},
-				onValueChange = onVolumeChange,
-				onValueChangeFinished = onVolumeChangeFinished
-			)
+			if (showVolumeSlider) {
+				val sliderState = rememberSliderState(value = volumeLevel)
+				sliderState.value = volumeLevel
+				Slider(
+					state = sliderState,
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(start = 20.dp, top = 8.dp, end = 20.dp),
+					onValueChange = onVolumeChange,
+					onValueChangeFinished = onVolumeChangeFinished
+				)
+			}
 		}
-		Text(
-			modifier = Modifier
-				.constrainAs(constRefTextIntervalsLeft) {
-					bottom.linkTo(constRefProgressTimer.top, margin = 20.dp)
-				}
-				.fillMaxWidth(),
-			text = remainingIntervals,
-			style = TextStyle(
-				fontSize = 40.sp,
-				fontWeight = FontWeight.Normal
-			),
-			textAlign = TextAlign.Center
-		)
-		ProgressTimer(
-			modifier = Modifier
-				.constrainAs(constRefProgressTimer) {
-					top.linkTo(parent.top)
-					start.linkTo(parent.start)
-					end.linkTo(parent.end)
-					bottom.linkTo(parent.bottom)
-				},
-			progress = progress,
-			color = stateColor,
-			timeString = time
-		)
-		Text(
-			modifier = Modifier
-				.constrainAs(constRefTextProgressState) {
-					top.linkTo(constRefProgressTimer.bottom, margin = 20.dp)
-				}
-				.fillMaxWidth(),
-			text = stringResource(stateNameRes),
-			style = TextStyle(
-				fontSize = 70.sp,
-				fontWeight = FontWeight.Bold,
-			),
-			textAlign = TextAlign.Center
-		)
-		Button(
-			modifier = Modifier
-				.constrainAs(constRefButtonPauseResume) {
-					top.linkTo(constRefTextProgressState.bottom)
-					start.linkTo(parent.start)
-					end.linkTo(parent.end)
-				}
-				.padding(all = 20.dp),
-			onClick = onPauseResumeButtonClick
+
+		Column(
+			modifier = Modifier.fillMaxSize(),
+			horizontalAlignment = Alignment.CenterHorizontally
 		) {
-			Icon(
-				modifier = Modifier.size(70.dp),
-				painter = painterResource(pauseResumeButtonIconResource),
-				contentDescription = stringResource(pauseResumeButtonContentDescriptionRes)
+			Box(
+				modifier = Modifier.weight(1f),
+				contentAlignment = Alignment.BottomCenter
+			) {
+				Text(
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(bottom = 20.dp),
+					text = remainingIntervals,
+					style = TextStyle(
+						fontSize = 40.sp,
+						fontWeight = FontWeight.Normal
+					),
+					textAlign = TextAlign.Center
+				)
+			}
+			ProgressTimer(
+				progress = progress,
+				color = stateColor,
+				timeString = time
 			)
+			Column(
+				modifier = Modifier.weight(1f),
+				horizontalAlignment = Alignment.CenterHorizontally
+			) {
+				Text(
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(top = 20.dp),
+					text = stringResource(stateNameRes),
+					style = TextStyle(
+						fontSize = 70.sp,
+						fontWeight = FontWeight.Bold
+					),
+					textAlign = TextAlign.Center
+				)
+				Button(
+					modifier = Modifier.padding(all = 20.dp),
+					onClick = onPauseResumeButtonClick
+				) {
+					Icon(
+						modifier = Modifier.size(70.dp),
+						painter = painterResource(pauseResumeButtonIconResource),
+						contentDescription = stringResource(pauseResumeButtonContentDescriptionRes)
+					)
+				}
+			}
 		}
 	}
 }
 
 @Composable
 private fun ProgressTimer(
-	modifier: Modifier = Modifier,
 	progress: () -> Float,
 	color: Color,
 	timeString: String
 ) {
-	Box(modifier = modifier) {
+	Box(contentAlignment = Alignment.Center) {
 		CircularProgressIndicator(
 			progress = progress,
-			modifier = Modifier
-				.align(Alignment.Center)
-				.size(300.dp),
+			modifier = Modifier.size(300.dp),
 			color = color,
 			strokeWidth = 10.dp
 		)
 		Text(
-			modifier = Modifier.align(Alignment.Center),
 			text = timeString,
 			style = TextStyle(
 				fontSize = 80.sp,
