@@ -15,8 +15,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
-import androidx.test.platform.app.InstrumentationRegistry
-import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 import org.junit.Before
@@ -24,8 +22,6 @@ import org.junit.Rule
 import org.junit.Test
 
 class TimeIntervalInputTest {
-	val context = InstrumentationRegistry.getInstrumentation().targetContext
-
 	@get:Rule
 	val rule = createComposeRule()
 
@@ -47,9 +43,9 @@ class TimeIntervalInputTest {
 		}
 	}
 
-	private val intervalsLabelText = hasText(context.getString(R.string.intervals))
-	private val decreaseIntervalsButton = hasContentDescription(context.getString(R.string.decrease_intervals)) and hasClickAction()
-	private val increaseIntervalsButton = hasContentDescription(context.getString(R.string.increase_intervals)) and hasClickAction()
+	private val intervalsLabelText = hasText("Intervals")
+	private val decreaseIntervalsButton = hasContentDescription("Decrease intervals") and hasClickAction()
+	private val increaseIntervalsButton = hasContentDescription("Increase intervals") and hasClickAction()
 	private val intervalsTextField = hasAnySibling(decreaseIntervalsButton) and
 			hasAnySibling(increaseIntervalsButton) and
 			hasSetTextAction()
@@ -81,25 +77,25 @@ class TimeIntervalInputTest {
 		rule.onNode(intervalsTextField).assertTextEquals("1000")
 	}
 
-	private val workTimeLabelText = hasText(context.getString(R.string.work_time))
+	private val workTimeLabelText = hasText("Work Time")
 
 	private val _workMinutesInputNode =
 		hasTestTag(MINUTE_INPUT_TEST_TAG) and hasParent(hasParent(hasTestTag(WORK_TIME_INPUT_TEST_TAG)))
 	private val increaseWorkMinutesButton =
-		hasContentDescription(context.getString(R.string.increase_minutes)) and hasClickAction() and
+		hasContentDescription("Increase minutes") and hasClickAction() and
 				hasParent(_workMinutesInputNode)
 	private val decreaseWorkMinutesButton =
-		hasContentDescription(context.getString(R.string.decrease_minutes)) and hasClickAction() and
+		hasContentDescription("Decrease minutes") and hasClickAction() and
 				hasParent(_workMinutesInputNode)
 	private val workMinutesTextField = hasSetTextAction() and hasParent(_workMinutesInputNode)
 
 	private val _workSecondsInputNode =
 		hasTestTag(SECOND_INPUT_TEST_TAG) and hasParent(hasParent(hasTestTag(WORK_TIME_INPUT_TEST_TAG)))
 	private val increaseWorkSecondsButton =
-		hasContentDescription(context.getString(R.string.increase_seconds)) and hasClickAction() and
+		hasContentDescription("Increase seconds") and hasClickAction() and
 				hasParent(_workSecondsInputNode)
 	private val decreaseWorkSecondsButton =
-		hasContentDescription(context.getString(R.string.decrease_seconds)) and hasClickAction() and
+		hasContentDescription("Decrease seconds") and hasClickAction() and
 				hasParent(_workSecondsInputNode)
 	private val workSecondsTextField = hasSetTextAction() and hasParent(_workSecondsInputNode)
 
@@ -161,25 +157,25 @@ class TimeIntervalInputTest {
 		rule.onNode(workSecondsTextField).assertTextEquals("01")
 	}
 
-	private val restTimeLabelText = hasText(context.getString(R.string.rest_time))
+	private val restTimeLabelText = hasText("Rest Time")
 
 	private val _restMinutesInputNode =
 		hasTestTag(MINUTE_INPUT_TEST_TAG) and hasParent(hasParent(hasTestTag(REST_TIME_INPUT_TEST_TAG)))
 	private val increaseRestMinutesButton =
-		hasContentDescription(context.getString(R.string.increase_minutes)) and hasClickAction() and
+		hasContentDescription("Increase minutes") and hasClickAction() and
 				hasParent(_restMinutesInputNode)
 	private val decreaseRestMinutesButton =
-		hasContentDescription(context.getString(R.string.decrease_minutes)) and hasClickAction() and
+		hasContentDescription("Decrease minutes") and hasClickAction() and
 				hasParent(_restMinutesInputNode)
 	private val restMinutesTextField = hasSetTextAction() and hasParent(_restMinutesInputNode)
 
 	private val _restSecondsInputNode =
 		hasTestTag(SECOND_INPUT_TEST_TAG) and hasParent(hasParent(hasTestTag(REST_TIME_INPUT_TEST_TAG)))
 	private val increaseRestSecondsButton =
-		hasContentDescription(context.getString(R.string.increase_seconds)) and hasClickAction() and
+		hasContentDescription("Increase seconds") and hasClickAction() and
 				hasParent(_restSecondsInputNode)
 	private val decreaseRestSecondsButton =
-		hasContentDescription(context.getString(R.string.decrease_seconds)) and hasClickAction() and
+		hasContentDescription("Decrease seconds") and hasClickAction() and
 				hasParent(_restSecondsInputNode)
 	private val restSecondsTextField = hasSetTextAction() and hasParent(_restSecondsInputNode)
 

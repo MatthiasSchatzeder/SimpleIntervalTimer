@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
@@ -64,10 +63,10 @@ internal fun EditStoredTimeIntervalScreen(
 		}
 		SimpleConfirmationDialog(
 			showDialog = uiState.showDiscardChangesDialog,
-			title = stringResource(R.string.discard_changes_title),
-			text = stringResource(R.string.discard_changes_message),
-			confirmButtonText = stringResource(R.string.discard),
-			dismissButtonText = stringResource(R.string.cancel),
+			title = "Discard Changes",
+			text = "Are you sure you want to discard the changes?",
+			confirmButtonText = "Discard",
+			dismissButtonText = "Cancel",
 			destructive = true,
 			onConfirm = onEditFinished,
 			onDismissRequest = { editIntervalViewModel.dismissDiscardChangesDialog() }
@@ -101,7 +100,7 @@ private fun EditTimeInterval(
 	) {
 		AppIconButton(
 			iconResourceId = R.drawable.ic_close,
-			contentDescription = stringResource(R.string.cancel),
+			contentDescription = "Cancel",
 			modifier = Modifier.align(Alignment.TopStart),
 			onClick = onCancelRequested,
 			iconModifier = Modifier.size(48.dp)
@@ -118,7 +117,7 @@ private fun EditTimeInterval(
 				value = name,
 				textStyle = MaterialTheme.typography.headlineMedium,
 				onValueChange = onNameChanged,
-				label = { Text(stringResource(R.string.name)) }
+				label = { Text("Name") }
 			)
 			Spacer(Modifier.height(8.dp))
 			TimeIntervalInput(
@@ -127,7 +126,7 @@ private fun EditTimeInterval(
 			)
 			Spacer(Modifier.height(8.dp))
 			PrimaryButton(
-				text = stringResource(R.string.save),
+				text = "Save",
 				onClick = onSaveRequested
 			)
 		}

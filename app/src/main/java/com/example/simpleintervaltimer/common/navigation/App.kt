@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -28,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -134,9 +132,9 @@ private fun TabScaffold(
 	}
 }
 
-internal enum class AppTab(@StringRes val nameRes: Int, val route: NavKey, @DrawableRes val iconRes: Int) {
-	HOME(R.string.home, HomeRoute, R.drawable.ic_home),
-	INTERVAL_LIST(R.string.my_intervals, IntervalListRoute, R.drawable.ic_list)
+internal enum class AppTab(val label: String, val route: NavKey, @DrawableRes val iconRes: Int) {
+	HOME("Home", HomeRoute, R.drawable.ic_home),
+	INTERVAL_LIST("My Intervals", IntervalListRoute, R.drawable.ic_list)
 }
 
 @Composable
@@ -144,8 +142,8 @@ private fun BottomNavBar(selectedTab: AppTab, onNavigate: (NavKey) -> Unit) {
 	NavigationBar {
 		AppTab.entries.forEach { tab ->
 			NavigationBarItem(
-				label = { Text(stringResource(tab.nameRes)) },
-				icon = { Icon(painterResource(tab.iconRes), stringResource(tab.nameRes)) },
+				label = { Text(tab.label) },
+				icon = { Icon(painterResource(tab.iconRes), tab.label) },
 				selected = selectedTab == tab,
 				onClick = { onNavigate(tab.route) }
 			)

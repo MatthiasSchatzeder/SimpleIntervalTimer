@@ -54,7 +54,7 @@ internal class WorkoutService : Service() {
 	override fun onCreate() {
 		super.onCreate()
 		notifications.createNotificationChannel(
-			NotificationChannel(CHANNEL, getString(R.string.workout_channel), NotificationManager.IMPORTANCE_LOW)
+			NotificationChannel(CHANNEL, "Active workout", NotificationManager.IMPORTANCE_LOW)
 		)
 		scope.launch {
 			val volume = (application as MainApplication).appDataRepository.getVolumeLevel()
@@ -216,7 +216,7 @@ internal class WorkoutService : Service() {
 			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 		val builder = NotificationCompat.Builder(this, CHANNEL)
 			.setSmallIcon(R.drawable.ic_play_arrow)
-			.setContentTitle(getString(workout.phase.label))
+			.setContentTitle(workout.phase.label)
 			.setContentIntent(PendingIntent.getActivity(this, 0, open, PENDING_FLAGS))
 			.setOngoing(true)
 			.setOnlyAlertOnce(true)
@@ -228,7 +228,8 @@ internal class WorkoutService : Service() {
 				.setChronometerCountDown(true)
 		} else {
 			val seconds = (workout.pausedRemaining + 999) / 1000
-			builder.setShowWhen(false).setContentText(getString(R.string.paused_time, seconds / 60, seconds % 60))
+			val secondsDisplay = (seconds % 60).toString().padStart(2, '0')
+			builder.setShowWhen(false).setContentText("Paused · ${seconds / 60}:$secondsDisplay")
 		}
 		return builder.build()
 	}

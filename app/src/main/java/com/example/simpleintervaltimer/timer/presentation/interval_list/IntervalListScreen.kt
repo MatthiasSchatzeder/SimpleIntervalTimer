@@ -23,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,13 +66,10 @@ internal fun IntervalListScreen(
 	}
 	SimpleConfirmationDialog(
 		showDialog = uiState.storedTimeIntervalToDelete != null,
-		title = stringResource(R.string.delete),
-		text = stringResource(
-			R.string.delete_interval_message_with_placeholder,
-			uiState.storedTimeIntervalToDelete?.name ?: stringResource(R.string.null_string)
-		),
-		confirmButtonText = stringResource(R.string.delete),
-		dismissButtonText = stringResource(R.string.cancel),
+		title = "Delete",
+		text = "Are you sure you want to delete the time interval \"${uiState.storedTimeIntervalToDelete?.name}\"?",
+		confirmButtonText = "Delete",
+		dismissButtonText = "Cancel",
 		destructive = true,
 		onConfirm = {
 			uiState.storedTimeIntervalToDelete?.let {
@@ -122,17 +118,17 @@ private fun StoredTimeIntervalCard(
 			val timeInterval =
 				TimeInterval(storedTimeInterval.workTime, storedTimeInterval.restTime, storedTimeInterval.intervals)
 			HorizontalNameValuePair(
-				name = stringResource(R.string.intervals),
+				name = "Intervals",
 				value = timeInterval.intervals.toString()
 			)
 			HorizontalDivider()
 			HorizontalNameValuePair(
-				name = stringResource(R.string.work_time),
+				name = "Work Time",
 				value = timeInterval.getDisplayWorkTime()
 			)
 			HorizontalDivider()
 			HorizontalNameValuePair(
-				name = stringResource(R.string.rest_time),
+				name = "Rest Time",
 				value = timeInterval.getDisplayRestTime()
 			)
 			Spacer(modifier = Modifier.height(16.dp))
@@ -157,13 +153,13 @@ private fun CardActionButtons(
 	Row(modifier = modifier) {
 		AppIconButton(
 			iconResourceId = R.drawable.ic_delete,
-			contentDescription = stringResource(R.string.delete),
+			contentDescription = "Delete",
 			onClick = onDeleteAction
 		)
 		Spacer(modifier = Modifier.width(8.dp))
 		AppIconButton(
 			iconResourceId = R.drawable.ic_edit,
-			contentDescription = stringResource(R.string.edit),
+			contentDescription = "Edit",
 			onClick = onEditAction
 		)
 		Spacer(
@@ -172,7 +168,7 @@ private fun CardActionButtons(
 				.weight(1f)
 		)
 		LabelButton(
-			text = stringResource(R.string.start),
+			text = "Start",
 			iconResourceId = R.drawable.ic_play_arrow,
 			onClick = { onStartTimer(timeInterval) }
 		)

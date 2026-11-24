@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -59,10 +58,10 @@ fun TimeIntervalInput(
 		horizontalAlignment = Alignment.CenterHorizontally
 	) {
 		PlusMinusNumberSelector(
-			label = stringResource(R.string.intervals),
+			label = "Intervals",
 			value = uiState.intervals,
-			plusButtonContentDescription = stringResource(R.string.increase_intervals),
-			minusButtonContentDescription = stringResource(R.string.decrease_intervals),
+			plusButtonContentDescription = "Increase intervals",
+			minusButtonContentDescription = "Decrease intervals",
 			onValueChanged = { viewModel.setIntervalCount(it) },
 			onPlusButtonClick = { viewModel.increaseIntervalsByOne() },
 			onMinusButtonClick = { viewModel.decreaseIntervalsByOne() },
@@ -72,7 +71,7 @@ fun TimeIntervalInput(
 		Spacer(Modifier.height(8.dp))
 		MinuteSecondInput(
 			modifier = Modifier.testTag(WORK_TIME_INPUT_TEST_TAG),
-			label = stringResource(R.string.work_time),
+			label = "Work Time",
 			minuteTextValue = uiState.workMinutes,
 			secondTextValue = uiState.workSeconds,
 			onMinuteTextValueChange = { viewModel.setWorkIntervalMinutes(it) },
@@ -87,7 +86,7 @@ fun TimeIntervalInput(
 		Spacer(Modifier.height(8.dp))
 		MinuteSecondInput(
 			modifier = Modifier.testTag(REST_TIME_INPUT_TEST_TAG),
-			label = stringResource(R.string.rest_time),
+			label = "Rest Time",
 			minuteTextValue = uiState.restMinutes,
 			secondTextValue = uiState.restSeconds,
 			onMinuteTextValueChange = { viewModel.setRestIntervalMinutes(it) },
@@ -192,8 +191,8 @@ private fun MinuteSecondInput(
 				UpDownNumberSelector(
 					modifier = Modifier.testTag(MINUTE_INPUT_TEST_TAG),
 					value = minuteTextValue,
-					upButtonContentDescription = stringResource(R.string.increase_minutes),
-					downButtonContentDescription = stringResource(R.string.decrease_minutes),
+					upButtonContentDescription = "Increase minutes",
+					downButtonContentDescription = "Decrease minutes",
 					onValueChanged = onMinuteTextValueChange,
 					onUpButtonClick = onMinuteUpButtonClick,
 					onDownButtonClick = onMinuteDownButtonClick,
@@ -210,8 +209,8 @@ private fun MinuteSecondInput(
 				UpDownNumberSelector(
 					modifier = Modifier.testTag(SECOND_INPUT_TEST_TAG),
 					value = secondTextValue,
-					upButtonContentDescription = stringResource(R.string.increase_seconds),
-					downButtonContentDescription = stringResource(R.string.decrease_seconds),
+					upButtonContentDescription = "Increase seconds",
+					downButtonContentDescription = "Decrease seconds",
 					onValueChanged = onSecondTextValueChange,
 					onUpButtonClick = onSecondUpButtonClick,
 					onDownButtonClick = onSecondDownButtonClick,

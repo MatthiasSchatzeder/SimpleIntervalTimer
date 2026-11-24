@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,7 +79,7 @@ private fun HomeScreen(
 		)
 		Spacer(modifier = Modifier.height(8.dp))
 		LabelButton(
-			text = stringResource(R.string.save),
+			text = "Save",
 			iconResourceId = R.drawable.ic_save,
 			modifier = Modifier.align(Alignment.End),
 			onClick = onSave
@@ -89,7 +88,7 @@ private fun HomeScreen(
 		PrimaryButton(
 			onClick = onStart
 		) {
-			Text(text = stringResource(R.string.start_timer))
+			Text(text = "Start Timer")
 		}
 	}
 }
@@ -106,25 +105,25 @@ fun InputTextDialog(
 	AlertDialog(
 		modifier = modifier,
 		onDismissRequest = { onDismissRequest() },
-		title = { Text(stringResource(R.string.enter_name)) },
+		title = { Text("Enter Name") },
 		text = {
 			OutlinedTextField(
 				value = text,
 				textStyle = MaterialTheme.typography.bodyLarge,
 				onValueChange = { text = it },
-				label = { Text(text = stringResource(R.string.name)) }
+				label = { Text(text = "Name") }
 			)
 		},
 		confirmButton = {
 			PrimaryButton(
-				text = stringResource(R.string.confirm),
+				text = "Confirm",
 				onClick = { onConfirm(text) },
 				compact = true
 			)
 		},
 		dismissButton = {
 			SecondaryButton(
-				text = stringResource(R.string.dismiss),
+				text = "Dismiss",
 				onClick = onDismissRequest,
 				compact = true
 			)

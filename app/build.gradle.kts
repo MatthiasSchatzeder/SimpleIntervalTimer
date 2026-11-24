@@ -16,12 +16,17 @@ android {
 		targetSdk = 37
 		versionCode = 1
 		versionName = "1.0"
+		manifestPlaceholders["appLabel"] = "Simple Interval Timer"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 	}
 
 	buildTypes {
+		debug {
+			manifestPlaceholders["appLabel"] = "Simple Interval Timer DEBUG"
+		}
 		create("staging") {
+			manifestPlaceholders["appLabel"] = "Simple Interval Timer STAGING"
 			isMinifyEnabled = true
 			proguardFiles(
 				getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"

@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
@@ -75,10 +74,10 @@ internal fun TimerScreen(
 		BackHandler(onBack = endAction)
 		SimpleConfirmationDialog(
 			showDialog = showCloseDialog,
-			title = stringResource(R.string.end_timer),
-			text = stringResource(R.string.end_timer_message),
-			confirmButtonText = stringResource(R.string.end),
-			dismissButtonText = stringResource(R.string.cancel),
+			title = "End Timer",
+			text = "Are you sure you want to end the timer?",
+			confirmButtonText = "End",
+			dismissButtonText = "Cancel",
 			destructive = true,
 			onConfirm = {
 				timerViewModel.setCloseDialogVisible(false)
@@ -110,7 +109,7 @@ internal fun TimerScreen(
 			modifier = contentModifier,
 			remainingIntervals = when (workout.remainingIntervals) {
 				0 -> ""
-				1 -> stringResource(R.string.last_interval)
+				1 -> "Last Interval"
 				else -> workout.remainingIntervals.toString()
 			},
 			showDoneMessage = done,
@@ -127,9 +126,9 @@ internal fun TimerScreen(
 			},
 			time = if (seconds < 60) "%d,%d".format(seconds, tenths)
 			else "%d:%02d,%d".format(seconds / 60, seconds % 60, tenths),
-			stateNameRes = workout.phase.label,
+			stateName = workout.phase.label,
 			pauseResumeButtonIconResource = if (running) R.drawable.ic_pause else R.drawable.ic_play_arrow,
-			pauseResumeButtonContentDescriptionRes = if (running) R.string.pause else R.string.resume,
+			pauseResumeButtonContentDescription = if (running) "Pause" else "Resume",
 			onPauseResumeButtonClick = { WorkoutService.pauseOrResume(context, workout) },
 			onEndTimerButtonClick = endAction,
 			onVolumeControlToggle = timerViewModel::toggleVolumeSlider,
@@ -152,9 +151,9 @@ private fun Timer(
 	progress: () -> Float,
 	stateColor: Color,
 	time: String,
-	stateNameRes: Int,
+	stateName: String,
 	pauseResumeButtonIconResource: Int,
-	pauseResumeButtonContentDescriptionRes: Int,
+	pauseResumeButtonContentDescription: String,
 	onPauseResumeButtonClick: () -> Unit,
 	onEndTimerButtonClick: () -> Unit,
 	onVolumeControlToggle: () -> Unit,
@@ -164,7 +163,7 @@ private fun Timer(
 	Box(modifier = modifier.fillMaxSize()) {
 		AppIconButton(
 			iconResourceId = R.drawable.ic_close,
-			contentDescription = stringResource(R.string.end_timer),
+			contentDescription = "End Timer",
 			modifier = Modifier
 				.align(Alignment.TopStart)
 				.padding(start = 8.dp, top = 8.dp),
@@ -174,7 +173,7 @@ private fun Timer(
 		if (showDoneMessage) {
 			Text(
 				modifier = Modifier.align(Alignment.Center),
-				text = stringResource(R.string.done),
+				text = "Done",
 				style = MaterialTheme.typography.displayMedium
 			)
 			return@Box
@@ -186,7 +185,7 @@ private fun Timer(
 		) {
 			AppIconButton(
 				iconResourceId = R.drawable.ic_volume_up,
-				contentDescription = stringResource(R.string.volume),
+				contentDescription = "Volume",
 				modifier = Modifier.padding(top = 8.dp, end = 8.dp),
 				onClick = onVolumeControlToggle,
 				iconModifier = Modifier.size(48.dp)
@@ -235,7 +234,7 @@ private fun Timer(
 					modifier = Modifier
 						.fillMaxWidth()
 						.padding(top = 20.dp),
-					text = stringResource(stateNameRes),
+					text = stateName,
 					style = MaterialTheme.typography.displayMedium,
 					textAlign = TextAlign.Center
 				)
@@ -247,7 +246,7 @@ private fun Timer(
 					Icon(
 						modifier = Modifier.size(70.dp),
 						painter = painterResource(pauseResumeButtonIconResource),
-						contentDescription = stringResource(pauseResumeButtonContentDescriptionRes)
+						contentDescription = pauseResumeButtonContentDescription
 					)
 				}
 			}
@@ -288,9 +287,9 @@ fun TimerPreview() {
 				progress = { 0.5f },
 				stateColor = MaterialTheme.colorScheme.primary,
 				time = "15,5",
-				stateNameRes = R.string.work,
+				stateName = "Work",
 				pauseResumeButtonIconResource = R.drawable.ic_pause,
-				pauseResumeButtonContentDescriptionRes = R.string.pause,
+				pauseResumeButtonContentDescription = "Pause",
 				onPauseResumeButtonClick = {},
 				onEndTimerButtonClick = {},
 				onVolumeControlToggle = {},

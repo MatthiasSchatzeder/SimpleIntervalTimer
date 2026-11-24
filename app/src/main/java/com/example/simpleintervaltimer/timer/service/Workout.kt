@@ -1,12 +1,11 @@
 package com.example.simpleintervaltimer.timer.service
 
 import android.os.SystemClock
-import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import java.util.UUID
 
-internal enum class Phase(val label: Int) {
-	PREPARE(R.string.prepare), WORK(R.string.work), REST(R.string.rest), DONE(R.string.done)
+internal enum class Phase(val label: String) {
+	PREPARE("Prepare"), WORK("Work"), REST("Rest"), DONE("Done")
 }
 
 internal data class Workout(
