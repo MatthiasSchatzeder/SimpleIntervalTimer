@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -43,7 +41,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.common.presentation.KeepScreenOn
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
+import com.example.simpleintervaltimer.timer.presentation.components.AppIconButton
 import com.example.simpleintervaltimer.timer.presentation.components.LoadingScreen
+import com.example.simpleintervaltimer.timer.presentation.components.PrimaryButton
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
 import com.example.simpleintervaltimer.timer.service.Phase
 import com.example.simpleintervaltimer.timer.service.Workout
@@ -79,6 +79,7 @@ internal fun TimerScreen(
 			text = stringResource(R.string.end_timer_message),
 			confirmButtonText = stringResource(R.string.end),
 			dismissButtonText = stringResource(R.string.cancel),
+			destructive = true,
 			onConfirm = {
 				timerViewModel.setCloseDialogVisible(false)
 				WorkoutService.end(context, workout)
@@ -161,18 +162,15 @@ private fun Timer(
 	onVolumeChangeFinished: () -> Unit
 ) {
 	Box(modifier = modifier.fillMaxSize()) {
-		IconButton(
+		AppIconButton(
+			iconResourceId = R.drawable.ic_close,
+			contentDescription = stringResource(R.string.end_timer),
 			modifier = Modifier
 				.align(Alignment.TopStart)
 				.padding(start = 8.dp, top = 8.dp),
-			onClick = onEndTimerButtonClick
-		) {
-			Icon(
-				modifier = Modifier.size(48.dp),
-				painter = painterResource(R.drawable.ic_close),
-				contentDescription = stringResource(R.string.end_timer)
-			)
-		}
+			onClick = onEndTimerButtonClick,
+			iconModifier = Modifier.size(48.dp)
+		)
 		if (showDoneMessage) {
 			Text(
 				modifier = Modifier.align(Alignment.Center),
@@ -186,16 +184,13 @@ private fun Timer(
 			modifier = Modifier.align(Alignment.TopEnd),
 			horizontalAlignment = Alignment.End
 		) {
-			IconButton(
+			AppIconButton(
+				iconResourceId = R.drawable.ic_volume_up,
+				contentDescription = stringResource(R.string.volume),
 				modifier = Modifier.padding(top = 8.dp, end = 8.dp),
-				onClick = onVolumeControlToggle
-			) {
-				Icon(
-					modifier = Modifier.size(48.dp),
-					painter = painterResource(R.drawable.ic_volume_up),
-					contentDescription = null
-				)
-			}
+				onClick = onVolumeControlToggle,
+				iconModifier = Modifier.size(48.dp)
+			)
 			if (showVolumeSlider) {
 				val sliderState = rememberSliderState(value = volumeLevel)
 				sliderState.value = volumeLevel
@@ -244,9 +239,10 @@ private fun Timer(
 					style = MaterialTheme.typography.displayMedium,
 					textAlign = TextAlign.Center
 				)
-				Button(
+				PrimaryButton(
 					modifier = Modifier.padding(all = 20.dp),
-					onClick = onPauseResumeButtonClick
+					onClick = onPauseResumeButtonClick,
+					compact = true
 				) {
 					Icon(
 						modifier = Modifier.size(70.dp),
@@ -285,22 +281,24 @@ private fun ProgressTimer(
 @Composable
 fun TimerPreview() {
 	AppTheme {
-		Timer(
-			showDoneMessage = false,
-			remainingIntervals = "10",
-			progress = { 0.5f },
-			stateColor = MaterialTheme.colorScheme.primary,
-			time = "15,5",
-			stateNameRes = R.string.work,
-			pauseResumeButtonIconResource = R.drawable.ic_pause,
-			pauseResumeButtonContentDescriptionRes = R.string.pause,
-			onPauseResumeButtonClick = {},
-			onEndTimerButtonClick = {},
-			onVolumeControlToggle = {},
-			onVolumeChange = {},
-			onVolumeChangeFinished = {},
-			showVolumeSlider = false,
-			volumeLevel = 0.5f
-		)
+		Surface {
+			Timer(
+				showDoneMessage = false,
+				remainingIntervals = "10",
+				progress = { 0.5f },
+				stateColor = MaterialTheme.colorScheme.primary,
+				time = "15,5",
+				stateNameRes = R.string.work,
+				pauseResumeButtonIconResource = R.drawable.ic_pause,
+				pauseResumeButtonContentDescriptionRes = R.string.pause,
+				onPauseResumeButtonClick = {},
+				onEndTimerButtonClick = {},
+				onVolumeControlToggle = {},
+				onVolumeChange = {},
+				onVolumeChangeFinished = {},
+				showVolumeSlider = false,
+				volumeLevel = 0.5f
+			)
+		}
 	}
 }

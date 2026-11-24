@@ -26,6 +26,7 @@
 	<string name="end_timer">End Timer</string>
 	<string name="end_timer_message">Are you sure you want to end the timer?</string>
 	<string name="delete">Delete</string>
+	<string name="edit">Edit</string>
 	<string name="delete_interval_message_with_placeholder">Are you sure you want to delete the time interval \"%1$s\"?</string>
 	<string name="prepare">Prepare</string>
 	<string name="work">Work</string>
@@ -33,6 +34,7 @@
 	<string name="done">Done</string>
 	<string name="pause">Pause</string>
 	<string name="resume">Resume</string>
+	<string name="volume">Volume</string>
 	<string name="last_interval">Last Interval</string>
 	<string name="null_string">null</string>
 	<string name="workout_channel">Active workout</string>

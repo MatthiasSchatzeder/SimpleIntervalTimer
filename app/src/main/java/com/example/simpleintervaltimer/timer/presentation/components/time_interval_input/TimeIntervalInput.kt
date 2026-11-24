@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -23,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
+import com.example.simpleintervaltimer.timer.presentation.components.AppIconButton
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 const val WORK_TIME_INPUT_TEST_TAG = "WORK_TIME_INPUT_TEST_TAG"
@@ -127,15 +125,12 @@ private fun PlusMinusNumberSelector(
 				verticalAlignment = Alignment.CenterVertically,
 				horizontalArrangement = Arrangement.Center
 			) {
-				IconButton(onClick = { onMinusButtonClick() }) {
-					Icon(
-						modifier = Modifier
-							.alpha(iconAlpha)
-							.size(iconSize),
-						painter = painterResource(R.drawable.ic_remove),
-						contentDescription = minusButtonContentDescription
-					)
-				}
+				AppIconButton(
+					iconResourceId = R.drawable.ic_remove,
+					contentDescription = minusButtonContentDescription,
+					onClick = onMinusButtonClick,
+					iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+				)
 				BasicTextField(
 					modifier = Modifier
 						.width(100.dp)
@@ -158,15 +153,12 @@ private fun PlusMinusNumberSelector(
 						}
 					)
 				)
-				IconButton(onClick = { onPlusButtonClick() }) {
-					Icon(
-						modifier = Modifier
-							.alpha(iconAlpha)
-							.size(iconSize),
-						painter = painterResource(R.drawable.ic_add),
-						contentDescription = plusButtonContentDescription
-					)
-				}
+				AppIconButton(
+					iconResourceId = R.drawable.ic_add,
+					contentDescription = plusButtonContentDescription,
+					onClick = onPlusButtonClick,
+					iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+				)
 			}
 		}
 	}
@@ -247,15 +239,12 @@ private fun UpDownNumberSelector(
 		modifier = modifier,
 		horizontalAlignment = Alignment.CenterHorizontally
 	) {
-		IconButton(onClick = onUpButtonClick) {
-			Icon(
-				modifier = Modifier
-					.alpha(iconAlpha)
-					.size(iconSize),
-				painter = painterResource(R.drawable.ic_keyboard_arrow_up),
-				contentDescription = upButtonContentDescription
-			)
-		}
+		AppIconButton(
+			iconResourceId = R.drawable.ic_keyboard_arrow_up,
+			contentDescription = upButtonContentDescription,
+			onClick = onUpButtonClick,
+			iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+		)
 		BasicTextField(
 			modifier = Modifier
 				.width(70.dp)
@@ -278,15 +267,12 @@ private fun UpDownNumberSelector(
 				}
 			)
 		)
-		IconButton(onClick = onDownButtonClick) {
-			Icon(
-				modifier = Modifier
-					.alpha(iconAlpha)
-					.size(iconSize),
-				painter = painterResource(R.drawable.ic_keyboard_arrow_down),
-				contentDescription = downButtonContentDescription
-			)
-		}
+		AppIconButton(
+			iconResourceId = R.drawable.ic_keyboard_arrow_down,
+			contentDescription = downButtonContentDescription,
+			onClick = onDownButtonClick,
+			iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+		)
 	}
 }
 

@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -23,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
@@ -34,7 +30,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
+import com.example.simpleintervaltimer.timer.presentation.components.AppIconButton
 import com.example.simpleintervaltimer.timer.presentation.components.LoadingScreen
+import com.example.simpleintervaltimer.timer.presentation.components.PrimaryButton
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
 import com.example.simpleintervaltimer.ui.theme.AppTheme
@@ -70,6 +68,7 @@ internal fun EditStoredTimeIntervalScreen(
 			text = stringResource(R.string.discard_changes_message),
 			confirmButtonText = stringResource(R.string.discard),
 			dismissButtonText = stringResource(R.string.cancel),
+			destructive = true,
 			onConfirm = onEditFinished,
 			onDismissRequest = { editIntervalViewModel.dismissDiscardChangesDialog() }
 		)
@@ -100,16 +99,12 @@ private fun EditTimeInterval(
 			.fillMaxSize()
 			.padding(8.dp)
 	) {
-		IconButton(
+		AppIconButton(
+			iconResourceId = R.drawable.ic_close,
+			contentDescription = stringResource(R.string.cancel),
 			modifier = Modifier.align(Alignment.TopStart),
 			onClick = onCancelRequested,
-			content = {
-				Icon(
-					modifier = Modifier.size(48.dp),
-					painter = painterResource(R.drawable.ic_close),
-					contentDescription = stringResource(R.string.cancel)
-				)
-			}
+			iconModifier = Modifier.size(48.dp)
 		)
 		Column(
 			modifier = Modifier
@@ -131,12 +126,10 @@ private fun EditTimeInterval(
 				onTimeIntervalChanged = onTimeIntervalChanged
 			)
 			Spacer(Modifier.height(8.dp))
-			Button(
-				modifier = Modifier.fillMaxWidth(),
+			PrimaryButton(
+				text = stringResource(R.string.save),
 				onClick = onSaveRequested
-			) {
-				Text(text = stringResource(R.string.save))
-			}
+			)
 		}
 	}
 }

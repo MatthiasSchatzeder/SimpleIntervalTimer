@@ -10,25 +10,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +36,8 @@ import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
+import com.example.simpleintervaltimer.timer.presentation.components.AppIconButton
+import com.example.simpleintervaltimer.timer.presentation.components.LabelButton
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 
@@ -78,6 +74,7 @@ internal fun IntervalListScreen(
 		),
 		confirmButtonText = stringResource(R.string.delete),
 		dismissButtonText = stringResource(R.string.cancel),
+		destructive = true,
 		onConfirm = {
 			uiState.storedTimeIntervalToDelete?.let {
 				intervalListViewModel.deleteStoredTimeInterval(it)
@@ -158,38 +155,27 @@ private fun CardActionButtons(
 	onEditAction: () -> Unit
 ) {
 	Row(modifier = modifier) {
-		IconButton(
+		AppIconButton(
+			iconResourceId = R.drawable.ic_delete,
+			contentDescription = stringResource(R.string.delete),
 			onClick = onDeleteAction
-		) {
-			Icon(
-				painter = painterResource(R.drawable.ic_delete),
-				contentDescription = null
-			)
-		}
+		)
 		Spacer(modifier = Modifier.width(8.dp))
-		IconButton(
+		AppIconButton(
+			iconResourceId = R.drawable.ic_edit,
+			contentDescription = stringResource(R.string.edit),
 			onClick = onEditAction
-		) {
-			Icon(
-				painter = painterResource(R.drawable.ic_edit),
-				contentDescription = null
-			)
-		}
+		)
 		Spacer(
 			modifier = Modifier
 				.width(8.dp)
 				.weight(1f)
 		)
-		OutlinedButton(
+		LabelButton(
+			text = stringResource(R.string.start),
+			iconResourceId = R.drawable.ic_play_arrow,
 			onClick = { onStartTimer(timeInterval) }
-		) {
-			Icon(
-				painter = painterResource(R.drawable.ic_play_arrow),
-				contentDescription = null
-			)
-			Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-			Text(text = stringResource(R.string.start))
-		}
+		)
 	}
 }
 

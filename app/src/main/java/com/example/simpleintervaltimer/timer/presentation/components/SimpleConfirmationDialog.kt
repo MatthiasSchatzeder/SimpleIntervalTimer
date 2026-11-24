@@ -1,7 +1,6 @@
 package com.example.simpleintervaltimer.timer.presentation.components
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +17,7 @@ fun SimpleConfirmationDialog(
 	text: String? = null,
 	confirmButtonText: String,
 	dismissButtonText: String,
+	destructive: Boolean = false,
 	onConfirm: () -> Unit,
 	onDismissRequest: () -> Unit
 ) {
@@ -28,20 +28,14 @@ fun SimpleConfirmationDialog(
 		text = { text?.let { Text(it) } },
 		onDismissRequest = { onDismissRequest() },
 		confirmButton = {
-			Button(
-				onClick = {
-					onConfirm()
-				}
-			) {
-				Text(confirmButtonText)
+			if (destructive) {
+				DestructiveButton(text = confirmButtonText, onClick = onConfirm, compact = true)
+			} else {
+				PrimaryButton(text = confirmButtonText, onClick = onConfirm, compact = true)
 			}
 		},
 		dismissButton = {
-			Button(
-				onClick = { onDismissRequest() }
-			) {
-				Text(dismissButtonText)
-			}
+			SecondaryButton(text = dismissButtonText, onClick = onDismissRequest, compact = true)
 		}
 	)
 }
