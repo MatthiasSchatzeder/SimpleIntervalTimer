@@ -67,9 +67,6 @@ dependencies {
 	implementation(libs.androidx.lifecycle.viewmodel.compose)
 	implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
-	// Media
-	implementation(libs.androidx.media3.exoplayer)
-
 	// Testing
 	testImplementation(libs.junit)
 	testImplementation(libs.mockk)

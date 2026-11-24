@@ -10,7 +10,7 @@ android frameworks, libraries and principles. Some of which are:
 - Material 3
 - Android Navigation Component (with Jetpack Compose)
 - DataStore with Kotlin serialization
-- Media3 ExoPlayer
+- Android MediaPlayer
 - ViewModel (MVVM architecture)
 - Single source of truth with Unidirectional Data Flow
 
