@@ -35,4 +35,6 @@
 	<string name="resume">Resume</string>
 	<string name="last_interval">Last Interval</string>
 	<string name="null_string">null</string>
+	<string name="workout_channel">Active workout</string>
+	<string name="paused_time">Paused · %1$d:%2$02d</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.example.simpleintervaltimer.timer.presentation.timer
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,8 +14,12 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,98 +36,102 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.common.presentation.KeepScreenOn
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
-import com.example.simpleintervaltimer.timer.di.ExoPlayerProvider
-import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
-import com.example.simpleintervaltimer.timer.domain.models.TimerSoundDefinition
 import com.example.simpleintervaltimer.timer.presentation.components.LoadingScreen
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
-import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.DONE
-import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.INIT
-import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.REST
-import com.example.simpleintervaltimer.timer.presentation.timer.TimerViewModel.IntervalState.WORK
+import com.example.simpleintervaltimer.timer.service.Phase
+import com.example.simpleintervaltimer.timer.service.Workout
+import com.example.simpleintervaltimer.timer.service.WorkoutService
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 @Composable
-fun TimerScreen(
-	timeInterval: TimeInterval,
+internal fun TimerScreen(
+	workout: Workout,
 	appDataRepository: AppDataRepository,
-	context: Context = LocalContext.current,
-	timerViewModel: TimerViewModel = viewModel {
-		TimerViewModel(
-			timeInterval,
-			ExoPlayerProvider.getPlayer(context),
-			TimerSoundDefinition.fromResourceIds(
-				R.raw.beep,
-				R.raw.end_interval_beep,
-				R.raw.beep,
-				R.raw.end_interval_beep,
-				R.raw.end_timer_beep
-			),
-			appDataRepository
-		)
-	},
-	onEndTimer: () -> Unit
+	timerViewModel: TimerViewModel = viewModel { TimerViewModel(appDataRepository) }
 ) {
-	val uiState by timerViewModel.uiState.collectAsState()
-	KeepScreenOn()
-	BackHandler {
-		timerViewModel.requestEndTimer(onEndTimer = onEndTimer)
+	val context = LocalContext.current
+	val volumeLevel by timerViewModel.volumeLevel.collectAsStateWithLifecycle()
+	val showCloseDialog by timerViewModel.showCloseDialog.collectAsStateWithLifecycle()
+	val showVolumeSlider by timerViewModel.showVolumeSlider.collectAsStateWithLifecycle()
+	val done = workout.phase == Phase.DONE
+	val running = workout.deadline != null
+	val endAction = {
+		if (done) WorkoutService.end(context, workout) else timerViewModel.setCloseDialogVisible(true)
 	}
+	KeepScreenOn()
+	BackHandler(onBack = endAction)
 	SimpleConfirmationDialog(
-		showDialog = uiState.showCloseTimerDialog,
+		showDialog = showCloseDialog,
 		title = stringResource(R.string.end_timer),
 		text = stringResource(R.string.end_timer_message),
 		confirmButtonText = stringResource(R.string.end),
 		dismissButtonText = stringResource(R.string.cancel),
-		onConfirm = { timerViewModel.requestEndTimer(forceEnd = true, onEndTimer = onEndTimer) },
-		onDismissRequest = { timerViewModel.dismissCloseTimerDialog() }
+		onConfirm = {
+			timerViewModel.setCloseDialogVisible(false)
+			WorkoutService.end(context, workout)
+		},
+		onDismissRequest = { timerViewModel.setCloseDialogVisible(false) }
 	)
-	val volumeLevel = uiState.volumeLevel
-	if (volumeLevel == null) {
+	val volume = volumeLevel
+	if (volume == null) {
 		LoadingScreen()
 		return
 	}
+	val remaining = remember(workout) { mutableLongStateOf(workout.remaining()) }
+	val lifecycle = LocalLifecycleOwner.current.lifecycle
+	LaunchedEffect(workout, lifecycle) {
+		if (running) {
+			lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+				do {
+					withFrameNanos { remaining.longValue = workout.remaining() }
+				} while (remaining.longValue > 0)
+			}
+		}
+	}
+	val displayTenths by remember(remaining) { derivedStateOf { remaining.longValue / 100 } }
+	val seconds = displayTenths / 10
+	val tenths = displayTenths % 10
 	Timer(
-		remainingIntervals = uiState.getRemainingIntervalsText(context),
-		showDoneMessage = uiState.intervalState == DONE,
-		showVolumeSlider = uiState.showVolumeSlider,
-		volumeLevel = volumeLevel,
-		percentageDone = uiState.percentageDone,
-		stateColor = uiState.intervalState.toStateColor(),
-		time = uiState.getRemainingTimeFormatted(),
-		stateNameRes = uiState.intervalState.getStateStringRes(),
-		pauseResumeButtonIconResource = if (uiState.isTimerRunning) R.drawable.ic_pause else R.drawable.ic_play_arrow,
-		pauseResumeButtonContentDescriptionRes = if (uiState.isTimerRunning) R.string.pause else R.string.resume,
-		onPauseResumeButtonClick = timerViewModel::pauseOrResumeTimer,
-		onEndTimerButtonClick = { timerViewModel.requestEndTimer(onEndTimer = onEndTimer) },
-		onVolumeControlToggle = timerViewModel::toggleVolumeControl,
-		onVolumeChange = timerViewModel::setVolume,
+		remainingIntervals = when (workout.remainingIntervals) {
+			0 -> ""
+			1 -> stringResource(R.string.last_interval)
+			else -> workout.remainingIntervals.toString()
+		},
+		showDoneMessage = done,
+		showVolumeSlider = showVolumeSlider,
+		volumeLevel = volume,
+		progress = {
+			val duration = workout.duration
+			if (duration > 0) (1f - remaining.longValue.toFloat() / duration).coerceIn(0f, 1f) else 1f
+		},
+		stateColor = when (workout.phase) {
+			Phase.PREPARE -> Color.Yellow
+			Phase.WORK -> Color.Green
+			Phase.REST -> Color.Blue
+			Phase.DONE -> Color.Cyan
+		},
+		time = if (seconds < 60) "%d,%d".format(seconds, tenths)
+		else "%d:%02d,%d".format(seconds / 60, seconds % 60, tenths),
+		stateNameRes = workout.phase.label,
+		pauseResumeButtonIconResource = if (running) R.drawable.ic_pause else R.drawable.ic_play_arrow,
+		pauseResumeButtonContentDescriptionRes = if (running) R.string.pause else R.string.resume,
+		onPauseResumeButtonClick = { WorkoutService.pauseOrResume(context, workout) },
+		onEndTimerButtonClick = endAction,
+		onVolumeControlToggle = timerViewModel::toggleVolumeSlider,
+		onVolumeChange = {
+			timerViewModel.setVolume(it)
+			WorkoutService.setVolume(context, workout, it)
+		},
 		onVolumeChangeFinished = timerViewModel::saveVolume
 	)
-}
-
-private fun TimerViewModel.TimerUiState.getRemainingIntervalsText(context: Context): String {
-	if (remainingIntervals == 1) return context.getString(R.string.last_interval)
-	if (remainingIntervals <= 0) return ""
-	return remainingIntervals.toString()
-}
-
-private fun TimerViewModel.IntervalState.getStateStringRes(): Int = when (this) {
-	INIT -> R.string.prepare
-	WORK -> R.string.work
-	REST -> R.string.rest
-	DONE -> R.string.done
-}
-
-private fun TimerViewModel.IntervalState.toStateColor() = when (this) {
-	INIT -> Color.Yellow
-	WORK -> Color.Green
-	REST -> Color.Blue
-	DONE -> Color.Cyan
 }
 
 @Composable
@@ -134,7 +141,7 @@ private fun Timer(
 	showVolumeSlider: Boolean,
 	volumeLevel: Float,
 	remainingIntervals: String,
-	percentageDone: Float,
+	progress: () -> Float,
 	stateColor: Color,
 	time: String,
 	stateNameRes: Int,
@@ -238,7 +245,7 @@ private fun Timer(
 					end.linkTo(parent.end)
 					bottom.linkTo(parent.bottom)
 				},
-			progress = percentageDone,
+			progress = progress,
 			color = stateColor,
 			timeString = time
 		)
@@ -277,13 +284,13 @@ private fun Timer(
 @Composable
 private fun ProgressTimer(
 	modifier: Modifier = Modifier,
-	progress: Float,
+	progress: () -> Float,
 	color: Color,
 	timeString: String
 ) {
 	Box(modifier = modifier) {
 		CircularProgressIndicator(
-			progress = { progress },
+			progress = progress,
 			modifier = Modifier
 				.align(Alignment.Center)
 				.size(300.dp),
@@ -310,7 +317,7 @@ fun TimerPreview() {
 		Timer(
 			showDoneMessage = false,
 			remainingIntervals = "10",
-			percentageDone = 0.5f,
+			progress = { 0.5f },
 			stateColor = Color.Green,
 			time = "15,5",
 			stateNameRes = R.string.work,

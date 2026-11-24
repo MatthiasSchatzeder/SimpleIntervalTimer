@@ -11,7 +11,6 @@ import com.example.simpleintervaltimer.common.navigation.App
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
-
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 

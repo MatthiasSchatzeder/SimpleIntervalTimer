@@ -1,0 +1,263 @@
+package com.example.simpleintervaltimer.timer.service
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import androidx.core.app.NotificationCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import com.example.simpleintervaltimer.MainActivity
+import com.example.simpleintervaltimer.MainApplication
+import com.example.simpleintervaltimer.R
+import com.example.simpleintervaltimer.timer.di.ExoPlayerProvider
+import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
+import com.example.simpleintervaltimer.timer.domain.models.TimerSoundDefinition
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+
+internal class WorkoutService : Service() {
+	private val handler = Handler(Looper.getMainLooper())
+	private val tick = Runnable { advance() }
+	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+	private val notifications by lazy { requireNotNull(getSystemService(NotificationManager::class.java)) }
+	private val wakeLock by lazy {
+		requireNotNull(getSystemService(PowerManager::class.java))
+			.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SimpleIntervalTimer:workout")
+			.apply { setReferenceCounted(false) }
+	}
+	private val player by lazy { ExoPlayerProvider.getPlayer(this) }
+	private val sounds = TimerSoundDefinition.fromResourceIds(
+		R.raw.beep, R.raw.end_interval_beep, R.raw.beep, R.raw.end_interval_beep, R.raw.end_timer_beep
+	)
+	private var nextCue = 3
+	private var finishing = false
+	private var volumeChanged = false
+	private val endService = Runnable {
+		if (finishing) {
+			finishing = false
+			stopForeground(STOP_FOREGROUND_REMOVE)
+			stopSelf()
+		}
+	}
+
+	override fun onCreate() {
+		super.onCreate()
+		notifications.createNotificationChannel(
+			NotificationChannel(CHANNEL, getString(R.string.workout_channel), NotificationManager.IMPORTANCE_LOW)
+		)
+		player.addListener(object : Player.Listener {
+			override fun onPlaybackStateChanged(playbackState: Int) {
+				if (playbackState == Player.STATE_ENDED) endService.run()
+			}
+
+			override fun onPlayerError(error: PlaybackException) = endService.run()
+		})
+		scope.launch {
+			val volume = (application as MainApplication).appDataRepository.getVolumeLevel()
+			if (!volumeChanged) player.volume = volume
+		}
+	}
+
+	override fun onBind(intent: Intent?): IBinder? = null
+
+	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+		val current = _state.value
+		when {
+			intent?.action == START -> {
+				if (current == null || current.phase == Phase.DONE) {
+					val encoded = requireNotNull(intent.getStringExtra(INTERVAL))
+					startWorkout(Json.decodeFromString<TimeInterval>(encoded))
+				}
+			}
+
+			current == null || current.phase == Phase.DONE -> {
+				if (!finishing) stopSelf(startId)
+			}
+
+			intent != null && current.id == intent.getStringExtra(ID) -> when (intent.action) {
+				PAUSE -> pause()
+				RESUME -> resume(current)
+				VOLUME -> {
+					volumeChanged = true
+					player.volume = intent.getFloatExtra(VOLUME, player.volume)
+				}
+
+				END -> {
+					handler.removeCallbacks(tick)
+					_state.value = null
+					player.stop()
+					releaseWakeLock()
+					stopForeground(STOP_FOREGROUND_REMOVE)
+					stopSelf()
+				}
+			}
+		}
+		return START_NOT_STICKY
+	}
+
+	private fun startWorkout(interval: TimeInterval) {
+		val workout = Workout(interval)
+		finishing = false
+		handler.removeCallbacks(endService)
+		player.stop()
+		nextCue = 3
+		_state.value = workout
+		startForeground(NOTIFICATION, notification(workout))
+		keepAwake(workout)
+		advance()
+	}
+
+	private fun pause() {
+		advance()
+		val current = _state.value ?: return
+		if (current.deadline == null) return
+		handler.removeCallbacks(tick)
+		player.stop()
+		releaseWakeLock()
+		publish(current.copy(deadline = null, pausedRemaining = current.remaining()))
+	}
+
+	private fun resume(current: Workout) {
+		if (current.deadline != null) return
+		val resumed = current.copy(deadline = SystemClock.elapsedRealtime() + current.pausedRemaining)
+		publish(resumed)
+		keepAwake(resumed)
+		advance()
+	}
+
+	private fun advance() {
+		handler.removeCallbacks(tick)
+		val original = _state.value ?: return
+		if (original.deadline == null) return
+		val now = SystemClock.elapsedRealtime()
+		var workout = original
+		while (workout.phase != Phase.DONE && workout.remaining(now) == 0L) {
+			workout = workout.nextPhase()
+		}
+		val remaining = workout.remaining(now)
+		if (original != workout) {
+			if (workout.phase == Phase.DONE) {
+				_state.value = workout
+				finishing = true
+				play(sounds.finishSound)
+				handler.postDelayed(endService, 5_000)
+				return
+			}
+			publish(workout)
+			keepAwake(workout)
+			play(if (workout.phase == Phase.WORK) sounds.endRestIntervalSound else sounds.endWorkIntervalSound)
+			// Give the transition cue precedence when a short phase starts.
+			nextCue = minOf(3L, (remaining - 1) / 1000).toInt()
+		}
+		if (nextCue > 0 && remaining <= nextCue * 1000L) {
+			play(if (workout.phase == Phase.WORK) sounds.preEndWorkIntervalSound else sounds.preEndRestIntervalSound)
+			nextCue = ((remaining - 1) / 1000).toInt()
+		}
+		handler.postDelayed(tick, (workout.remaining() - nextCue * 1000L).coerceAtLeast(0))
+	}
+
+	private fun keepAwake(workout: Workout) {
+		wakeLock.acquire(workout.remaining() + 10_000)
+	}
+
+	private fun releaseWakeLock() {
+		if (wakeLock.isHeld) wakeLock.release()
+	}
+
+	private fun play(sound: MediaItem) {
+		player.setMediaItem(sound)
+		player.prepare()
+		player.play()
+	}
+
+	private fun publish(workout: Workout) {
+		_state.value = workout
+		notifications.notify(NOTIFICATION, notification(workout))
+	}
+
+	private fun notification(workout: Workout): Notification {
+		val running = workout.deadline != null
+		val open = Intent(this, MainActivity::class.java)
+			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+		val builder = NotificationCompat.Builder(this, CHANNEL)
+			.setSmallIcon(R.drawable.ic_play_arrow)
+			.setContentTitle(getString(workout.phase.label))
+			.setContentIntent(PendingIntent.getActivity(this, 0, open, PENDING_FLAGS))
+			.setOngoing(true)
+			.setOnlyAlertOnce(true)
+			.setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+		if (running) {
+			builder.setWhen(System.currentTimeMillis() + workout.remaining())
+				.setShowWhen(true)
+				.setUsesChronometer(true)
+				.setChronometerCountDown(true)
+		} else {
+			val seconds = (workout.pausedRemaining + 999) / 1000
+			builder.setShowWhen(false).setContentText(getString(R.string.paused_time, seconds / 60, seconds % 60))
+		}
+		return builder.build()
+	}
+
+	override fun onDestroy() {
+		handler.removeCallbacksAndMessages(null)
+		scope.cancel()
+		releaseWakeLock()
+		ExoPlayerProvider.closePlayer()
+		if (_state.value?.phase != Phase.DONE) _state.value = null
+		super.onDestroy()
+	}
+
+	companion object {
+		private const val CHANNEL = "workout"
+		private const val NOTIFICATION = 1
+		private const val PENDING_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+		private const val START = "start"
+		private const val PAUSE = "pause"
+		private const val RESUME = "resume"
+		private const val END = "end"
+		private const val VOLUME = "volume"
+		private const val INTERVAL = "interval"
+		private const val ID = "workout_id"
+		private val _state = MutableStateFlow<Workout?>(null)
+		val state = _state.asStateFlow()
+
+		fun start(context: Context, interval: TimeInterval) {
+			context.startForegroundService(
+				Intent(context, WorkoutService::class.java)
+					.setAction(START).putExtra(INTERVAL, Json.encodeToString(interval))
+			)
+		}
+
+		private fun command(context: Context, workout: Workout, action: String) =
+			Intent(context, WorkoutService::class.java).setAction(action).putExtra(ID, workout.id)
+
+		fun pauseOrResume(context: Context, workout: Workout) {
+			context.startService(command(context, workout, if (workout.deadline == null) RESUME else PAUSE))
+		}
+
+		fun end(context: Context, workout: Workout) {
+			if (workout.phase == Phase.DONE) _state.compareAndSet(workout, null)
+			else context.startService(command(context, workout, END))
+		}
+
+		fun setVolume(context: Context, workout: Workout, volume: Float) {
+			context.startService(command(context, workout, VOLUME).putExtra(VOLUME, volume))
+		}
+	}
+}

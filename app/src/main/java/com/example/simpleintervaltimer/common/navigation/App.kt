@@ -1,6 +1,10 @@
 package com.example.simpleintervaltimer.common.navigation
 
+import android.Manifest
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
@@ -22,10 +26,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -34,15 +41,30 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.simpleintervaltimer.MainApplication
 import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.common.presentation.LockScreenOrientation
+import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import com.example.simpleintervaltimer.timer.presentation.edit_interval.EditStoredTimeIntervalScreen
 import com.example.simpleintervaltimer.timer.presentation.home.HomeScreen
 import com.example.simpleintervaltimer.timer.presentation.interval_list.IntervalListScreen
 import com.example.simpleintervaltimer.timer.presentation.timer.TimerScreen
+import com.example.simpleintervaltimer.timer.service.WorkoutService
 
 @Composable
 fun App() {
 	val application = LocalContext.current.applicationContext as MainApplication
 	val navigationState = rememberAppNavigationState()
+	val workout by WorkoutService.state.collectAsStateWithLifecycle()
+	val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+	val startWorkout: (TimeInterval) -> Unit = { interval ->
+		WorkoutService.start(application, interval)
+		if (application.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+			permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+		}
+	}
+	LaunchedEffect(workout?.id) {
+		val current = workout
+		if (current != null) navigationState.navigate(TimerRoute(current.interval))
+		else if (navigationState.currentRoute is TimerRoute) navigationState.goBack()
+	}
 	val timerTransition = fadeIn(tween(250)) togetherWith fadeOut(tween(250))
 	LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
 	NavDisplay(
@@ -52,7 +74,7 @@ fun App() {
 				TabScaffold(AppTab.HOME, navigationState::navigate) {
 					HomeScreen(
 						appDataRepository = application.appDataRepository,
-						onStartTimer = { navigationState.navigate(TimerRoute(it)) }
+						onStartTimer = startWorkout
 					)
 				}
 			}
@@ -60,7 +82,7 @@ fun App() {
 				TabScaffold(AppTab.INTERVAL_LIST, navigationState::navigate) {
 					IntervalListScreen(
 						appDataRepository = application.appDataRepository,
-						onStartTimer = { navigationState.navigate(TimerRoute(it)) },
+						onStartTimer = startWorkout,
 						onEditTimeInterval = { navigationState.navigate(EditStoredTimeIntervalRoute(it)) }
 					)
 				}
@@ -78,12 +100,12 @@ fun App() {
 				metadata = NavDisplay.transitionSpec { timerTransition } +
 						NavDisplay.popTransitionSpec { timerTransition } +
 						NavDisplay.predictivePopTransitionSpec { timerTransition }
-			) { route ->
+			) {
 				FullScreen {
+					val current = workout ?: return@FullScreen
 					TimerScreen(
-						timeInterval = route.timeInterval,
-						appDataRepository = application.appDataRepository,
-						onEndTimer = navigationState::goBack
+						workout = current,
+						appDataRepository = application.appDataRepository
 					)
 				}
 			}
