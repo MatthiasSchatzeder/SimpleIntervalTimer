@@ -2,7 +2,6 @@ package com.example.simpleintervaltimer.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -104,7 +103,7 @@ fun AppTheme(
 
 	MaterialExpressiveTheme(
 		colorScheme = colorScheme,
-		typography = Typography(),
+		typography = AppTypography,
 		content = content
 	)
 }
