@@ -1,5 +1,10 @@
 package com.example.simpleintervaltimer.timer.presentation.interval_list
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,19 +15,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,18 +63,14 @@ internal fun IntervalListScreen(
 	}
 ) {
 	val uiState by intervalListViewModel.uiState.collectAsStateWithLifecycle()
-	Box(
-		modifier = modifier.fillMaxSize(),
-		contentAlignment = Alignment.Center
-	) {
-		if (uiState.isLoading) {
-			CircularProgressIndicator(modifier = Modifier.width(64.dp))
-			return@Box
-		}
-		if (uiState.storedTimeIntervals.isEmpty()) {
+	if (!uiState.isLoading && uiState.storedTimeIntervals.isEmpty()) {
+		Box(
+			modifier = modifier.fillMaxSize(),
+			contentAlignment = Alignment.Center
+		) {
 			Text(text = "Nothing saved yet", style = MaterialTheme.typography.bodyLarge)
-			return@Box
 		}
+		return
 	}
 	SimpleConfirmationDialog(
 		showDialog = uiState.storedTimeIntervalToDelete != null,
@@ -79,10 +87,18 @@ internal fun IntervalListScreen(
 		onDismissRequest = { intervalListViewModel.setStoredTimeIntervalToDelete(null) }
 	)
 	LazyColumn(
-		modifier = Modifier.fillMaxSize(),
+		modifier = modifier
+			.fillMaxSize()
+			.then(if (uiState.isLoading) Modifier.progressSemantics() else Modifier),
 		verticalArrangement = Arrangement.spacedBy(16.dp),
 		contentPadding = PaddingValues(16.dp)
 	) {
+		if (uiState.isLoading) {
+			items(1) {
+				StoredTimeIntervalCardSkeleton()
+			}
+			return@LazyColumn
+		}
 		items(
 			items = uiState.storedTimeIntervals,
 			key = { it.id }
@@ -138,6 +154,94 @@ private fun StoredTimeIntervalCard(
 				onDeleteAction = onDeleteAction,
 				onEditAction = onEditAction
 			)
+		}
+	}
+}
+
+@Composable
+private fun StoredTimeIntervalCardSkeleton(modifier: Modifier = Modifier) {
+	val placeholderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+	val shimmerColors = listOf(placeholderColor, placeholderColor.copy(alpha = 0.24f), placeholderColor)
+	val transition = rememberInfiniteTransition(label = "Skeleton shimmer")
+	val shimmerProgress by transition.animateFloat(
+		initialValue = 0f,
+		targetValue = 1f,
+		animationSpec = infiniteRepeatable(animation = tween(1200, easing = LinearEasing)),
+		label = "Highlight position"
+	)
+	val shimmer = Modifier
+		.clip(CircleShape)
+		.drawBehind {
+			val bandWidth = size.width
+			val startX = (size.width + bandWidth) * shimmerProgress - bandWidth
+			drawRect(Brush.horizontalGradient(shimmerColors, startX = startX, endX = startX + bandWidth))
+		}
+	val typography = MaterialTheme.typography
+	val titleHeight = with(LocalDensity.current) { typography.titleLarge.lineHeight.toDp() }
+	val detailHeight = with(LocalDensity.current) { typography.bodyMedium.lineHeight.toDp() }
+
+	Card(modifier = modifier.fillMaxWidth()) {
+		Column(modifier = Modifier.padding(16.dp)) {
+			Box(
+				modifier = Modifier.height(titleHeight),
+				contentAlignment = Alignment.CenterStart
+			) {
+				Box(
+					Modifier
+						.size(width = 168.dp, height = 16.dp)
+						.then(shimmer)
+				)
+			}
+			Spacer(modifier = Modifier.height(16.dp))
+			val labelWidths = listOf(64.dp, 72.dp, 72.dp)
+			labelWidths.forEachIndexed { index, labelWidth ->
+				if (index > 0) HorizontalDivider()
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.height(detailHeight),
+					horizontalArrangement = Arrangement.SpaceBetween,
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					Box(
+						Modifier
+							.size(labelWidth, 10.dp)
+							.then(shimmer)
+					)
+					Box(
+						Modifier
+							.size(40.dp, 10.dp)
+							.then(shimmer)
+					)
+				}
+			}
+			Spacer(modifier = Modifier.height(16.dp))
+			Row(
+				modifier = Modifier
+					.fillMaxWidth()
+					.height(48.dp),
+				verticalAlignment = Alignment.CenterVertically
+			) {
+				Box(
+					Modifier
+						.padding(horizontal = 4.dp)
+						.size(40.dp)
+						.then(shimmer)
+				)
+				Spacer(modifier = Modifier.width(8.dp))
+				Box(
+					Modifier
+						.padding(horizontal = 4.dp)
+						.size(40.dp)
+						.then(shimmer)
+				)
+				Spacer(modifier = Modifier.weight(1f))
+				Box(
+					Modifier
+						.size(112.dp, 40.dp)
+						.then(shimmer)
+				)
+			}
 		}
 	}
 }
@@ -209,18 +313,30 @@ private fun HorizontalNameValuePair(
 @Composable
 fun StoredTimeIntervalCardPreview() {
 	AppTheme {
-		val storedTimeInterval = StoredTimeInterval(
-			name = "My Time Interval",
-			workTime = 10000L,
-			restTime = 5000L,
-			intervals = 10
-		)
-		StoredTimeIntervalCard(
-			modifier = Modifier.fillMaxWidth(),
-			storedTimeInterval = storedTimeInterval,
-			onStartTimer = {},
-			onDeleteAction = {},
-			onEditAction = {}
-		)
+		Surface {
+			val storedTimeInterval = StoredTimeInterval(
+				name = "My Time Interval",
+				workTime = 10000L,
+				restTime = 5000L,
+				intervals = 10
+			)
+			StoredTimeIntervalCard(
+				modifier = Modifier.fillMaxWidth(),
+				storedTimeInterval = storedTimeInterval,
+				onStartTimer = {},
+				onDeleteAction = {},
+				onEditAction = {}
+			)
+		}
+	}
+}
+
+@Preview
+@Composable
+private fun StoredTimeIntervalCardSkeletonPreview() {
+	AppTheme {
+		Surface {
+			StoredTimeIntervalCardSkeleton(modifier = Modifier.padding(16.dp))
+		}
 	}
 }
