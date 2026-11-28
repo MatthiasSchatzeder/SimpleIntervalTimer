@@ -287,7 +287,7 @@ fun TimerPreview() {
 				progress = { 0.5f },
 				stateColor = MaterialTheme.colorScheme.primary,
 				time = "15,5",
-				stateName = "Work",
+				stateName = "Go",
 				pauseResumeButtonIconResource = R.drawable.ic_pause,
 				pauseResumeButtonContentDescription = "Pause",
 				onPauseResumeButtonClick = {},

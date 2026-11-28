@@ -139,12 +139,12 @@ private fun StoredTimeIntervalCard(
 			)
 			HorizontalDivider()
 			HorizontalNameValuePair(
-				name = "Work Time",
+				name = "Go duration",
 				value = timeInterval.getDisplayWorkTime()
 			)
 			HorizontalDivider()
 			HorizontalNameValuePair(
-				name = "Rest Time",
+				name = "Pause duration",
 				value = timeInterval.getDisplayRestTime()
 			)
 			Spacer(modifier = Modifier.height(16.dp))

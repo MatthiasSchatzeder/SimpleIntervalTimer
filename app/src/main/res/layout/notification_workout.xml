@@ -34,5 +34,5 @@
 		android:ellipsize="end"
 		android:maxLines="1"
 		android:textSize="22sp"
-		tools:text="Work" />
+		tools:text="Go" />
 </LinearLayout>

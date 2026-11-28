@@ -24,7 +24,7 @@
 			android:foregroundServiceType="specialUse">
 			<property
 				android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-				android:value="User-started interval workout with timed work, rest and audible countdown cues while the screen is off." />
+				android:value="User-started interval workout with timed Go and Pause phases and audible countdown cues while the screen is off." />
 		</service>
 		<activity
 			android:name=".MainActivity"

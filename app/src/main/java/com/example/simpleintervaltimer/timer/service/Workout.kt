@@ -5,7 +5,7 @@ import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import java.util.UUID
 
 internal enum class Phase(val label: String) {
-	PREPARE("Prepare"), WORK("Work"), REST("Rest"), DONE("Done")
+	PREPARE("Prepare"), WORK("Go"), REST("Pause"), DONE("Done")
 }
 
 internal data class Workout(

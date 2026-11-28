@@ -71,7 +71,7 @@ fun TimeIntervalInput(
 		Spacer(Modifier.height(8.dp))
 		MinuteSecondInput(
 			modifier = Modifier.testTag(WORK_TIME_INPUT_TEST_TAG),
-			label = "Work Time",
+			label = "Go duration",
 			minuteTextValue = uiState.workMinutes,
 			secondTextValue = uiState.workSeconds,
 			onMinuteTextValueChange = { viewModel.setWorkIntervalMinutes(it) },
@@ -86,7 +86,7 @@ fun TimeIntervalInput(
 		Spacer(Modifier.height(8.dp))
 		MinuteSecondInput(
 			modifier = Modifier.testTag(REST_TIME_INPUT_TEST_TAG),
-			label = "Rest Time",
+			label = "Pause duration",
 			minuteTextValue = uiState.restMinutes,
 			secondTextValue = uiState.restSeconds,
 			onMinuteTextValueChange = { viewModel.setRestIntervalMinutes(it) },

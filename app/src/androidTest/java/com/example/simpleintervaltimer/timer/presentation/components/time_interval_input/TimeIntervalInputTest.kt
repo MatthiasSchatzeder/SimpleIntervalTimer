@@ -77,7 +77,7 @@ class TimeIntervalInputTest {
 		rule.onNode(intervalsTextField).assertTextEquals("1000")
 	}
 
-	private val workTimeLabelText = hasText("Work Time")
+	private val workTimeLabelText = hasText("Go duration")
 
 	private val _workMinutesInputNode =
 		hasTestTag(MINUTE_INPUT_TEST_TAG) and hasParent(hasParent(hasTestTag(WORK_TIME_INPUT_TEST_TAG)))
@@ -157,7 +157,7 @@ class TimeIntervalInputTest {
 		rule.onNode(workSecondsTextField).assertTextEquals("01")
 	}
 
-	private val restTimeLabelText = hasText("Rest Time")
+	private val restTimeLabelText = hasText("Pause duration")
 
 	private val _restMinutesInputNode =
 		hasTestTag(MINUTE_INPUT_TEST_TAG) and hasParent(hasParent(hasTestTag(REST_TIME_INPUT_TEST_TAG)))
