@@ -13,6 +13,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
 import androidx.annotation.RawRes
 import androidx.core.app.NotificationCompat
 import com.example.simpleintervaltimer.MainActivity
@@ -211,27 +213,29 @@ internal class WorkoutService : Service() {
 	}
 
 	private fun notification(workout: Workout): Notification {
-		val running = workout.deadline != null
+		val deadline = workout.deadline
+		val label = if (deadline == null) "Paused" else workout.phase.label
+		val timerVisibility = if (deadline == null) View.GONE else View.VISIBLE
+		val content = RemoteViews(packageName, R.layout.notification_workout)
+		content.setTextViewText(R.id.workout_phase, label)
+		content.setViewVisibility(R.id.workout_countdown, timerVisibility)
+		content.setViewVisibility(R.id.workout_separator, timerVisibility)
+		if (deadline != null) {
+			content.setChronometer(R.id.workout_countdown, deadline, null, true)
+		}
 		val open = Intent(this, MainActivity::class.java)
 			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-		val builder = NotificationCompat.Builder(this, CHANNEL)
-			.setSmallIcon(R.drawable.ic_play_arrow)
-			.setContentTitle(workout.phase.label)
+		return NotificationCompat.Builder(this, CHANNEL)
+			.setSmallIcon(R.drawable.ic_stopwatch)
+			.setContentTitle(label)
+			.setShowWhen(false)
+			.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+			.setCustomContentView(content)
 			.setContentIntent(PendingIntent.getActivity(this, 0, open, PENDING_FLAGS))
 			.setOngoing(true)
 			.setOnlyAlertOnce(true)
 			.setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-		if (running) {
-			builder.setWhen(System.currentTimeMillis() + workout.remaining())
-				.setShowWhen(true)
-				.setUsesChronometer(true)
-				.setChronometerCountDown(true)
-		} else {
-			val seconds = (workout.pausedRemaining + 999) / 1000
-			val secondsDisplay = (seconds % 60).toString().padStart(2, '0')
-			builder.setShowWhen(false).setContentText("Paused · ${seconds / 60}:$secondsDisplay")
-		}
-		return builder.build()
+			.build()
 	}
 
 	override fun onDestroy() {
