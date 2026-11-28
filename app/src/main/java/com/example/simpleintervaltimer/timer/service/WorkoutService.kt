@@ -13,6 +13,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RawRes
@@ -108,9 +109,8 @@ internal class WorkoutService : Service() {
 		releasePlayer()
 		nextCue = 3
 		_state.value = workout
-		startForeground(NOTIFICATION, notification(workout))
 		keepAwake(workout)
-		advance()
+		advance(startingWorkout = true)
 	}
 
 	private fun pause() {
@@ -120,18 +120,20 @@ internal class WorkoutService : Service() {
 		handler.removeCallbacks(tick)
 		releasePlayer()
 		releaseWakeLock()
-		publish(current.copy(deadline = null, pausedRemaining = current.remaining()))
+		val paused = current.copy(deadline = null, pausedRemaining = current.remaining())
+		_state.value = paused
+		notifications.notify(NOTIFICATION, notification(paused))
 	}
 
 	private fun resume(current: Workout) {
 		if (current.deadline != null) return
 		val resumed = current.copy(deadline = SystemClock.elapsedRealtime() + current.pausedRemaining)
-		publish(resumed)
+		_state.value = resumed
 		keepAwake(resumed)
 		advance()
 	}
 
-	private fun advance() {
+	private fun advance(startingWorkout: Boolean = false) {
 		handler.removeCallbacks(tick)
 		val original = _state.value ?: return
 		if (original.deadline == null) return
@@ -141,15 +143,21 @@ internal class WorkoutService : Service() {
 			workout = workout.nextPhase()
 		}
 		val remaining = workout.remaining(now)
+		val seconds = (remaining + 999) / 1000
+		_state.value = workout
+		val notification = notification(workout, seconds)
+		if (startingWorkout) {
+			startForeground(NOTIFICATION, notification)
+		} else {
+			notifications.notify(NOTIFICATION, notification)
+		}
 		if (original != workout) {
 			if (workout.phase == Phase.DONE) {
-				_state.value = workout
 				finishing = true
 				handler.postDelayed(endService, 5_000)
 				play(R.raw.end_timer_beep, endService::run)
 				return
 			}
-			publish(workout)
 			keepAwake(workout)
 			play(R.raw.end_interval_beep)
 			nextCue = minOf(3L, (remaining - 1) / 1000).toInt()
@@ -158,7 +166,8 @@ internal class WorkoutService : Service() {
 			play(R.raw.beep)
 			nextCue = ((remaining - 1) / 1000).toInt()
 		}
-		handler.postDelayed(tick, (workout.remaining() - nextCue * 1000L).coerceAtLeast(0))
+		val nextDisplayedSecond = (seconds - 1) * 1000
+		handler.postDelayed(tick, (workout.remaining() - nextDisplayedSecond).coerceAtLeast(0))
 	}
 
 	private fun keepAwake(workout: Workout) {
@@ -207,21 +216,16 @@ internal class WorkoutService : Service() {
 		playback?.release()
 	}
 
-	private fun publish(workout: Workout) {
-		_state.value = workout
-		notifications.notify(NOTIFICATION, notification(workout))
-	}
-
-	private fun notification(workout: Workout): Notification {
+	private fun notification(workout: Workout, seconds: Long = 0): Notification {
 		val deadline = workout.deadline
-		val label = if (deadline == null) "Paused" else workout.phase.label
+		val label = if (deadline == null && workout.phase != Phase.DONE) "Paused" else workout.phase.label
 		val timerVisibility = if (deadline == null) View.GONE else View.VISIBLE
 		val content = RemoteViews(packageName, R.layout.notification_workout)
 		content.setTextViewText(R.id.workout_phase, label)
 		content.setViewVisibility(R.id.workout_countdown, timerVisibility)
 		content.setViewVisibility(R.id.workout_separator, timerVisibility)
 		if (deadline != null) {
-			content.setChronometer(R.id.workout_countdown, deadline, null, true)
+			content.setTextViewText(R.id.workout_countdown, DateUtils.formatElapsedTime(seconds))
 		}
 		val open = Intent(this, MainActivity::class.java)
 			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
