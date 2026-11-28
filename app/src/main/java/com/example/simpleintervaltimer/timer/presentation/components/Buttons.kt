@@ -110,9 +110,7 @@ fun SecondaryButton(
 		contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
 		border = ButtonDefaults.outlinedButtonBorder(enabled = !disabled),
 		colors = ButtonDefaults.outlinedButtonColors(
-			containerColor = MaterialTheme.colorScheme.surface,
 			contentColor = MaterialTheme.colorScheme.onSurface,
-			disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
 			disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
 		),
 	) {
