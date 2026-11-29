@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,13 +23,12 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.simpleintervaltimer.R
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
-import com.example.simpleintervaltimer.timer.presentation.components.AppIconButton
 import com.example.simpleintervaltimer.timer.presentation.components.LoadingScreen
 import com.example.simpleintervaltimer.timer.presentation.components.PrimaryButton
 import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfirmationDialog
+import com.example.simpleintervaltimer.timer.presentation.components.TopBarScaffold
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 
@@ -46,20 +42,17 @@ internal fun EditStoredTimeIntervalScreen(
 		EditIntervalViewModel(storedTimeIntervalId, appDataRepository)
 	}
 ) {
-	BackHandler {
+	val cancelEdit = {
 		editIntervalViewModel.cancelEdit(onEditFinished)
 	}
+	BackHandler(onBack = cancelEdit)
 	val uiState by editIntervalViewModel.uiState.collectAsStateWithLifecycle()
 	val name = uiState.name
 	val initialTimeInterval = uiState.timeInterval
-	Surface(
-		modifier = Modifier.fillMaxSize(),
-		color = MaterialTheme.colorScheme.background
-	) {
-		val contentModifier = Modifier.safeDrawingPadding().then(modifier)
+	TopBarScaffold(title = "Edit interval", onBack = cancelEdit) {
 		if (uiState.isLoading || name == null || initialTimeInterval == null) {
-			LoadingScreen(contentModifier)
-			return@Surface
+			LoadingScreen(modifier)
+			return@TopBarScaffold
 		}
 		SimpleConfirmationDialog(
 			showDialog = uiState.showDiscardChangesDialog,
@@ -72,12 +65,11 @@ internal fun EditStoredTimeIntervalScreen(
 			onDismissRequest = { editIntervalViewModel.dismissDiscardChangesDialog() }
 		)
 		EditTimeInterval(
-			modifier = contentModifier,
+			modifier = modifier,
 			name = name,
 			initialTimeInterval = initialTimeInterval,
 			onNameChanged = { editIntervalViewModel.onNameChanged(it) },
 			onTimeIntervalChanged = { editIntervalViewModel.onTimeIntervalChanged(it) },
-			onCancelRequested = { editIntervalViewModel.cancelEdit(onEditFinished) },
 			onSaveRequested = { editIntervalViewModel.saveChanges(onEditFinished) }
 		)
 	}
@@ -90,7 +82,6 @@ private fun EditTimeInterval(
 	initialTimeInterval: TimeInterval,
 	onNameChanged: (String) -> Unit,
 	onTimeIntervalChanged: (TimeInterval) -> Unit,
-	onCancelRequested: () -> Unit,
 	onSaveRequested: () -> Unit
 ) {
 	Box(
@@ -98,13 +89,6 @@ private fun EditTimeInterval(
 			.fillMaxSize()
 			.padding(8.dp)
 	) {
-		AppIconButton(
-			iconResourceId = R.drawable.ic_close,
-			contentDescription = "Cancel",
-			modifier = Modifier.align(Alignment.TopStart),
-			onClick = onCancelRequested,
-			iconModifier = Modifier.size(48.dp)
-		)
 		Column(
 			modifier = Modifier
 				.align(Alignment.Center)
@@ -144,7 +128,6 @@ fun EditStoredTimeIntervalScreenPreview() {
 			initialTimeInterval = TimeInterval(30_000, 30_000, 10),
 			onNameChanged = {},
 			onTimeIntervalChanged = {},
-			onCancelRequested = {},
 			onSaveRequested = {}
 		)
 	}
