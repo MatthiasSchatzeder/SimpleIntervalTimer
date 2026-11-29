@@ -1,11 +1,19 @@
 package com.example.simpleintervaltimer.timer.service
 
 import android.os.SystemClock
+import android.text.format.DateUtils
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
 import java.util.UUID
 
+internal fun countdownSeconds(remainingMillis: Long): Long = (remainingMillis + 999) / 1000
+
+internal fun formatCountdown(seconds: Long): String = if (seconds < 60) seconds.toString() else DateUtils.formatElapsedTime(seconds)
+
 internal enum class Phase(val label: String) {
-	PREPARE("Prepare"), WORK("Go"), REST("Pause"), DONE("Done")
+	PREPARE("Prepare"),
+	GO("Go"),
+	PAUSE("Pause"),
+	DONE("Done")
 }
 
 internal data class Workout(
@@ -19,8 +27,8 @@ internal data class Workout(
 	val duration: Long
 		get() = when (phase) {
 			Phase.PREPARE -> PREPARE_MS
-			Phase.WORK -> interval.workTime
-			Phase.REST -> interval.restTime
+			Phase.GO -> interval.workTime
+			Phase.PAUSE -> interval.restTime
 			Phase.DONE -> 0
 		}
 
@@ -29,11 +37,11 @@ internal data class Workout(
 	fun nextPhase(): Workout {
 		val end = checkNotNull(deadline)
 		return when (phase) {
-			Phase.PREPARE, Phase.REST -> copy(phase = Phase.WORK, deadline = end + interval.workTime)
-			Phase.WORK -> if (remainingIntervals == 1) {
+			Phase.PREPARE, Phase.PAUSE -> copy(phase = Phase.GO, deadline = end + interval.workTime)
+			Phase.GO -> if (remainingIntervals == 1) {
 				copy(phase = Phase.DONE, remainingIntervals = 0, deadline = null, pausedRemaining = 0)
 			} else {
-				copy(phase = Phase.REST, remainingIntervals = remainingIntervals - 1, deadline = end + interval.restTime)
+				copy(phase = Phase.PAUSE, remainingIntervals = remainingIntervals - 1, deadline = end + interval.restTime)
 			}
 
 			Phase.DONE -> error("Workout already finished")

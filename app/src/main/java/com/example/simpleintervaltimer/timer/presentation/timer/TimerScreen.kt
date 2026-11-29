@@ -50,6 +50,8 @@ import com.example.simpleintervaltimer.timer.presentation.components.SimpleConfi
 import com.example.simpleintervaltimer.timer.service.Phase
 import com.example.simpleintervaltimer.timer.service.Workout
 import com.example.simpleintervaltimer.timer.service.WorkoutService
+import com.example.simpleintervaltimer.timer.service.countdownSeconds
+import com.example.simpleintervaltimer.timer.service.formatCountdown
 import com.example.simpleintervaltimer.ui.theme.AppTheme
 
 @Composable
@@ -102,8 +104,7 @@ internal fun TimerScreen(
 				}
 			}
 		}
-		val remainingTenths by remember(remaining) { derivedStateOf { remaining.longValue / 100 } }
-		val seconds = remainingTenths / 10
+		val seconds by remember(remaining) { derivedStateOf { countdownSeconds(remaining.longValue) } }
 		Timer(
 			modifier = contentModifier,
 			remainingIntervals = when (workout.remainingIntervals) {
@@ -119,14 +120,10 @@ internal fun TimerScreen(
 			},
 			stateColor = when (workout.phase) {
 				Phase.PREPARE -> MaterialTheme.colorScheme.onSurfaceVariant
-				Phase.WORK, Phase.DONE -> MaterialTheme.colorScheme.primary
-				Phase.REST -> MaterialTheme.colorScheme.outline
+				Phase.GO, Phase.DONE -> MaterialTheme.colorScheme.primary
+				Phase.PAUSE -> MaterialTheme.colorScheme.outline
 			},
-			time = when {
-				seconds < 10 -> "%d,%d".format(seconds, remainingTenths % 10)
-				seconds < 60 -> "%d".format(seconds)
-				else -> "%d:%02d".format(seconds / 60, seconds % 60)
-			},
+			time = formatCountdown(seconds),
 			stateName = workout.phase.label,
 			pauseResumeButtonIconResource = if (running) R.drawable.ic_pause else R.drawable.ic_play_arrow,
 			pauseResumeButtonContentDescription = if (running) "Pause" else "Resume",
@@ -298,7 +295,7 @@ private fun TimerPreviewContent(paused: Boolean) {
 				progress = { 0.5f },
 				stateColor = if (paused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
 				time = "15",
-				stateName = if (paused) Phase.REST.label else Phase.WORK.label,
+				stateName = if (paused) Phase.PAUSE.label else Phase.GO.label,
 				pauseResumeButtonIconResource = if (paused) R.drawable.ic_play_arrow else R.drawable.ic_pause,
 				pauseResumeButtonContentDescription = if (paused) "Resume" else "Pause",
 				onPauseResumeButtonClick = {},

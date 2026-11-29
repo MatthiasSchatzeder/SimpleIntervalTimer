@@ -13,7 +13,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
-import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RawRes
@@ -143,7 +142,7 @@ internal class WorkoutService : Service() {
 			workout = workout.nextPhase()
 		}
 		val remaining = workout.remaining(now)
-		val seconds = (remaining + 999) / 1000
+		val seconds = countdownSeconds(remaining)
 		_state.value = workout
 		val notification = notification(workout, seconds)
 		if (startingWorkout) {
@@ -225,7 +224,7 @@ internal class WorkoutService : Service() {
 		content.setViewVisibility(R.id.workout_countdown, timerVisibility)
 		content.setViewVisibility(R.id.workout_separator, timerVisibility)
 		if (deadline != null) {
-			content.setTextViewText(R.id.workout_countdown, DateUtils.formatElapsedTime(seconds))
+			content.setTextViewText(R.id.workout_countdown, formatCountdown(seconds))
 		}
 		val open = Intent(this, MainActivity::class.java)
 			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
