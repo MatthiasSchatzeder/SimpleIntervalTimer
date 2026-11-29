@@ -98,9 +98,8 @@ internal fun TimerScreen(
 				}
 			}
 		}
-		val displayTenths by remember(remaining) { derivedStateOf { remaining.longValue / 100 } }
-		val seconds = displayTenths / 10
-		val tenths = displayTenths % 10
+		val remainingTenths by remember(remaining) { derivedStateOf { remaining.longValue / 100 } }
+		val seconds = remainingTenths / 10
 		Timer(
 			modifier = contentModifier,
 			remainingIntervals = when (workout.remainingIntervals) {
@@ -120,8 +119,11 @@ internal fun TimerScreen(
 				Phase.WORK, Phase.DONE -> MaterialTheme.colorScheme.primary
 				Phase.REST -> MaterialTheme.colorScheme.outline
 			},
-			time = if (seconds < 60) "%d,%d".format(seconds, tenths)
-			else "%d:%02d,%d".format(seconds / 60, seconds % 60, tenths),
+			time = when {
+				seconds < 10 -> "%d,%d".format(seconds, remainingTenths % 10)
+				seconds < 60 -> "%d".format(seconds)
+				else -> "%d:%02d".format(seconds / 60, seconds % 60)
+			},
 			stateName = workout.phase.label,
 			pauseResumeButtonIconResource = if (running) R.drawable.ic_pause else R.drawable.ic_play_arrow,
 			pauseResumeButtonContentDescription = if (running) "Pause" else "Resume",
@@ -293,7 +295,7 @@ private fun TimerPreviewContent(paused: Boolean) {
 				remainingIntervals = "10",
 				progress = { 0.5f },
 				stateColor = if (paused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
-				time = "15,5",
+				time = "15",
 				stateName = if (paused) Phase.REST.label else Phase.WORK.label,
 				pauseResumeButtonIconResource = if (paused) R.drawable.ic_play_arrow else R.drawable.ic_pause,
 				pauseResumeButtonContentDescription = if (paused) "Resume" else "Pause",
