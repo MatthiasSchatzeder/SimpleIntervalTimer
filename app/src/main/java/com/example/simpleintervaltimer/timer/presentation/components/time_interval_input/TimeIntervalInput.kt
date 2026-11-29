@@ -128,7 +128,9 @@ private fun PlusMinusNumberSelector(
 					iconResourceId = R.drawable.ic_remove,
 					contentDescription = minusButtonContentDescription,
 					onClick = onMinusButtonClick,
-					iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+					iconModifier = Modifier
+						.alpha(iconAlpha)
+						.size(iconSize)
 				)
 				BasicTextField(
 					modifier = Modifier
@@ -156,7 +158,9 @@ private fun PlusMinusNumberSelector(
 					iconResourceId = R.drawable.ic_add,
 					contentDescription = plusButtonContentDescription,
 					onClick = onPlusButtonClick,
-					iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+					iconModifier = Modifier
+						.alpha(iconAlpha)
+						.size(iconSize)
 				)
 			}
 		}
@@ -242,7 +246,9 @@ private fun UpDownNumberSelector(
 			iconResourceId = R.drawable.ic_keyboard_arrow_up,
 			contentDescription = upButtonContentDescription,
 			onClick = onUpButtonClick,
-			iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+			iconModifier = Modifier
+				.alpha(iconAlpha)
+				.size(iconSize)
 		)
 		BasicTextField(
 			modifier = Modifier
@@ -270,7 +276,9 @@ private fun UpDownNumberSelector(
 			iconResourceId = R.drawable.ic_keyboard_arrow_down,
 			contentDescription = downButtonContentDescription,
 			onClick = onDownButtonClick,
-			iconModifier = Modifier.alpha(iconAlpha).size(iconSize)
+			iconModifier = Modifier
+				.alpha(iconAlpha)
+				.size(iconSize)
 		)
 	}
 }
