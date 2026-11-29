@@ -1,12 +1,15 @@
 package com.example.simpleintervaltimer.timer.presentation.timer
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -182,76 +185,73 @@ private fun Timer(
 	pauseResumeButtonContentDescription: String,
 	onPauseResumeButtonClick: () -> Unit
 ) {
-	Box(modifier = modifier.fillMaxSize()) {
-		if (showDoneMessage) {
-			Text(
-				modifier = Modifier.align(Alignment.Center),
-				text = "Done",
-				style = MaterialTheme.typography.displayMedium
-			)
-			return@Box
+	if (showDoneMessage) {
+		Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+			Text(text = "Done", style = MaterialTheme.typography.displayMedium)
 		}
+		return
+	}
 
+	Column(
+		modifier = modifier.fillMaxSize(),
+		horizontalAlignment = Alignment.CenterHorizontally
+	) {
 		Column(
-			modifier = Modifier.fillMaxSize(),
+			modifier = Modifier
+				.weight(1f)
+				.fillMaxWidth(),
+			verticalArrangement = Arrangement.Center,
 			horizontalAlignment = Alignment.CenterHorizontally
 		) {
-			Box(
-				modifier = Modifier.weight(1f),
-				contentAlignment = Alignment.BottomCenter
-			) {
-				Text(
-					modifier = Modifier
-						.fillMaxWidth()
-						.padding(bottom = 20.dp),
-					text = remainingIntervals,
-					style = MaterialTheme.typography.displaySmall,
-					textAlign = TextAlign.Center
-				)
-			}
+			Text(
+				modifier = Modifier.padding(bottom = 20.dp),
+				text = remainingIntervals,
+				style = MaterialTheme.typography.displaySmall,
+				textAlign = TextAlign.Center
+			)
 			ProgressTimer(
+				modifier = Modifier.weight(1f, fill = false),
 				progress = progress,
 				color = stateColor,
 				timeString = time
 			)
-			Column(
-				modifier = Modifier.weight(1f),
-				horizontalAlignment = Alignment.CenterHorizontally
-			) {
-				Text(
-					modifier = Modifier
-						.fillMaxWidth()
-						.padding(top = 20.dp),
-					text = stateName,
-					style = MaterialTheme.typography.displayMedium,
-					textAlign = TextAlign.Center
-				)
-				PrimaryButton(
-					modifier = Modifier.padding(all = 20.dp),
-					onClick = onPauseResumeButtonClick,
-					compact = true
-				) {
-					Icon(
-						modifier = Modifier.size(70.dp),
-						painter = painterResource(pauseResumeButtonIconResource),
-						contentDescription = pauseResumeButtonContentDescription
-					)
-				}
-			}
+			Text(
+				modifier = Modifier.padding(top = 20.dp),
+				text = stateName,
+				style = MaterialTheme.typography.displayMedium,
+				textAlign = TextAlign.Center
+			)
+		}
+		PrimaryButton(
+			modifier = Modifier.padding(20.dp),
+			onClick = onPauseResumeButtonClick,
+			compact = true
+		) {
+			Icon(
+				modifier = Modifier.size(70.dp),
+				painter = painterResource(pauseResumeButtonIconResource),
+				contentDescription = pauseResumeButtonContentDescription
+			)
 		}
 	}
 }
 
 @Composable
 private fun ProgressTimer(
+	modifier: Modifier,
 	progress: () -> Float,
 	color: Color,
 	timeString: String
 ) {
-	Box(contentAlignment = Alignment.Center) {
+	Box(
+		modifier = modifier
+			.sizeIn(maxWidth = 300.dp, maxHeight = 300.dp)
+			.aspectRatio(1f),
+		contentAlignment = Alignment.Center
+	) {
 		CircularProgressIndicator(
 			progress = progress,
-			modifier = Modifier.size(300.dp),
+			modifier = Modifier.fillMaxSize(),
 			color = color,
 			strokeWidth = 10.dp
 		)
