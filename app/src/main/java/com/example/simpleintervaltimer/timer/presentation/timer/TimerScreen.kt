@@ -29,8 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewFontScale
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -59,16 +57,14 @@ internal fun TimerScreen(
 		color = MaterialTheme.colorScheme.background
 	) {
 		if (workout == null) return@Surface
-
 		val timerViewModel = viewModel { TimerViewModel(appDataRepository) }
 		val context = LocalContext.current
 		val volumeLevel by timerViewModel.volumeLevel.collectAsStateWithLifecycle()
 		val showCloseDialog by timerViewModel.showCloseDialog.collectAsStateWithLifecycle()
 		val showVolumeSlider by timerViewModel.showVolumeSlider.collectAsStateWithLifecycle()
-		val done = workout.phase == Phase.DONE
 		val running = workout.deadline != null
 		val endAction = {
-			if (done) WorkoutService.end(context, workout) else timerViewModel.setCloseDialogVisible(true)
+			if (workout.phase == Phase.DONE) WorkoutService.end(context, workout) else timerViewModel.setCloseDialogVisible(true)
 		}
 		KeepScreenOn()
 		BackHandler(onBack = endAction)
@@ -112,7 +108,7 @@ internal fun TimerScreen(
 				1 -> "Last Interval"
 				else -> workout.remainingIntervals.toString()
 			},
-			showDoneMessage = done,
+			showDoneMessage = workout.phase == Phase.DONE,
 			showVolumeSlider = showVolumeSlider,
 			volumeLevel = volume,
 			progress = {
@@ -274,22 +270,33 @@ private fun ProgressTimer(
 	}
 }
 
-@PreviewFontScale
-@PreviewScreenSizes
+//@PreviewFontScale
+//@PreviewScreenSizes
 @Preview
 @Composable
 fun TimerPreview() {
+	TimerPreviewContent(paused = false)
+}
+
+@Preview(name = "Paused")
+@Composable
+private fun PausedTimerPreview() {
+	TimerPreviewContent(paused = true)
+}
+
+@Composable
+private fun TimerPreviewContent(paused: Boolean) {
 	AppTheme {
 		Surface {
 			Timer(
 				showDoneMessage = false,
 				remainingIntervals = "10",
 				progress = { 0.5f },
-				stateColor = MaterialTheme.colorScheme.primary,
+				stateColor = if (paused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
 				time = "15,5",
-				stateName = "Go",
-				pauseResumeButtonIconResource = R.drawable.ic_pause,
-				pauseResumeButtonContentDescription = "Pause",
+				stateName = if (paused) Phase.REST.label else Phase.WORK.label,
+				pauseResumeButtonIconResource = if (paused) R.drawable.ic_play_arrow else R.drawable.ic_pause,
+				pauseResumeButtonContentDescription = if (paused) "Resume" else "Pause",
 				onPauseResumeButtonClick = {},
 				onEndTimerButtonClick = {},
 				onVolumeControlToggle = {},
