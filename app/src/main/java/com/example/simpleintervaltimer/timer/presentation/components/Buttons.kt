@@ -217,10 +217,10 @@ fun LabelButton(
 
 @Composable
 fun AppIconButton(
+	modifier: Modifier = Modifier,
 	@DrawableRes iconResourceId: Int,
 	contentDescription: String?,
 	onClick: () -> Unit,
-	modifier: Modifier = Modifier,
 	iconModifier: Modifier = Modifier,
 ) {
 	IconButton(onClick = onClick, modifier = modifier) {

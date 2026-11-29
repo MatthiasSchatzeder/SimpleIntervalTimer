@@ -43,7 +43,10 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavKey
 import com.example.simpleintervaltimer.R
+import com.example.simpleintervaltimer.common.navigation.AppTab
+import com.example.simpleintervaltimer.common.navigation.TabScaffold
 import com.example.simpleintervaltimer.timer.data.datastore.StoredTimeInterval
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
@@ -55,61 +58,62 @@ import com.example.simpleintervaltimer.ui.theme.AppTheme
 @Composable
 internal fun IntervalListScreen(
 	appDataRepository: AppDataRepository,
+	onNavigate: (NavKey) -> Unit,
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
 	onEditTimeInterval: (storedTimeIntervalId: String) -> Unit,
 	modifier: Modifier = Modifier,
-	intervalListViewModel: IntervalListViewModel = viewModel {
-		IntervalListViewModel(appDataRepository)
-	}
+	intervalListViewModel: IntervalListViewModel = viewModel { IntervalListViewModel(appDataRepository) }
 ) {
 	val uiState by intervalListViewModel.uiState.collectAsStateWithLifecycle()
-	if (!uiState.isLoading && uiState.storedTimeIntervals.isEmpty()) {
-		Box(
-			modifier = modifier.fillMaxSize(),
-			contentAlignment = Alignment.Center
+	TabScaffold(selectedTab = AppTab.INTERVAL_LIST, onNavigate = onNavigate) {
+		if (!uiState.isLoading && uiState.storedTimeIntervals.isEmpty()) {
+			Box(
+				modifier = modifier.fillMaxSize(),
+				contentAlignment = Alignment.Center
+			) {
+				Text(text = "Nothing saved yet", style = MaterialTheme.typography.bodyLarge)
+			}
+			return@TabScaffold
+		}
+		SimpleConfirmationDialog(
+			showDialog = uiState.storedTimeIntervalToDelete != null,
+			title = "Delete",
+			text = "Are you sure you want to delete the time interval \"${uiState.storedTimeIntervalToDelete?.name}\"?",
+			confirmButtonText = "Delete",
+			dismissButtonText = "Cancel",
+			destructive = true,
+			onConfirm = {
+				uiState.storedTimeIntervalToDelete?.let {
+					intervalListViewModel.deleteStoredTimeInterval(it)
+				}
+			},
+			onDismissRequest = { intervalListViewModel.setStoredTimeIntervalToDelete(null) }
+		)
+		LazyColumn(
+			modifier = modifier
+				.fillMaxSize()
+				.then(if (uiState.isLoading) Modifier.progressSemantics() else Modifier),
+			verticalArrangement = Arrangement.spacedBy(16.dp),
+			contentPadding = PaddingValues(16.dp)
 		) {
-			Text(text = "Nothing saved yet", style = MaterialTheme.typography.bodyLarge)
-		}
-		return
-	}
-	SimpleConfirmationDialog(
-		showDialog = uiState.storedTimeIntervalToDelete != null,
-		title = "Delete",
-		text = "Are you sure you want to delete the time interval \"${uiState.storedTimeIntervalToDelete?.name}\"?",
-		confirmButtonText = "Delete",
-		dismissButtonText = "Cancel",
-		destructive = true,
-		onConfirm = {
-			uiState.storedTimeIntervalToDelete?.let {
-				intervalListViewModel.deleteStoredTimeInterval(it)
+			if (uiState.isLoading) {
+				items(1) {
+					StoredTimeIntervalCardSkeleton()
+				}
+				return@LazyColumn
 			}
-		},
-		onDismissRequest = { intervalListViewModel.setStoredTimeIntervalToDelete(null) }
-	)
-	LazyColumn(
-		modifier = modifier
-			.fillMaxSize()
-			.then(if (uiState.isLoading) Modifier.progressSemantics() else Modifier),
-		verticalArrangement = Arrangement.spacedBy(16.dp),
-		contentPadding = PaddingValues(16.dp)
-	) {
-		if (uiState.isLoading) {
-			items(1) {
-				StoredTimeIntervalCardSkeleton()
+			items(
+				items = uiState.storedTimeIntervals,
+				key = { it.id }
+			) { storedInterval ->
+				StoredTimeIntervalCard(
+					modifier = Modifier.animateItem(),
+					storedTimeInterval = storedInterval,
+					onStartTimer = onStartTimer,
+					onDeleteAction = { intervalListViewModel.setStoredTimeIntervalToDelete(storedInterval) },
+					onEditAction = { onEditTimeInterval(storedInterval.id) }
+				)
 			}
-			return@LazyColumn
-		}
-		items(
-			items = uiState.storedTimeIntervals,
-			key = { it.id }
-		) { storedInterval ->
-			StoredTimeIntervalCard(
-				modifier = Modifier.animateItem(),
-				storedTimeInterval = storedInterval,
-				onStartTimer = onStartTimer,
-				onDeleteAction = { intervalListViewModel.setStoredTimeIntervalToDelete(storedInterval) },
-				onEditAction = { onEditTimeInterval(storedInterval.id) }
-			)
 		}
 	}
 }

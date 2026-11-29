@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,10 +21,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavKey
 import com.example.simpleintervaltimer.R
+import com.example.simpleintervaltimer.common.navigation.AppTab
+import com.example.simpleintervaltimer.common.navigation.TabScaffold
 import com.example.simpleintervaltimer.timer.data.repositories.AppDataRepository
 import com.example.simpleintervaltimer.timer.domain.models.TimeInterval
-import com.example.simpleintervaltimer.timer.presentation.components.LabelButton
+import com.example.simpleintervaltimer.timer.presentation.components.AppIconButton
 import com.example.simpleintervaltimer.timer.presentation.components.PrimaryButton
 import com.example.simpleintervaltimer.timer.presentation.components.SecondaryButton
 import com.example.simpleintervaltimer.timer.presentation.components.time_interval_input.TimeIntervalInput
@@ -34,6 +36,7 @@ import com.example.simpleintervaltimer.ui.theme.AppTheme
 @Composable
 internal fun HomeScreen(
 	appDataRepository: AppDataRepository,
+	onNavigate: (NavKey) -> Unit,
 	onStartTimer: (timeInterval: TimeInterval) -> Unit,
 	modifier: Modifier = Modifier,
 	homeViewModel: HomeViewModel = viewModel {
@@ -41,17 +44,15 @@ internal fun HomeScreen(
 	}
 ) {
 	val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
-	if (uiState.isLoading) {
-		return
-	}
 	InputTextDialog(
-		showDialog = uiState.showNameInput,
+		showDialog = !uiState.isLoading && uiState.showNameInput,
 		onDismissRequest = { homeViewModel.dismissNameInput() },
 		onConfirm = { name -> homeViewModel.saveInterval(name) }
 	)
 	HomeScreen(
 		modifier = modifier,
-		timeInterval = uiState.timeInterval,
+		uiState = uiState,
+		onNavigate = onNavigate,
 		onIntervalChanged = homeViewModel::setInterval,
 		onSave = homeViewModel::showNameInput,
 		onStart = { homeViewModel.startTimer(onStartTimer) }
@@ -61,34 +62,44 @@ internal fun HomeScreen(
 @Composable
 private fun HomeScreen(
 	modifier: Modifier,
-	timeInterval: TimeInterval,
+	uiState: HomeViewModel.UiState,
+	onNavigate: (NavKey) -> Unit,
 	onIntervalChanged: (TimeInterval) -> Unit,
 	onSave: () -> Unit,
 	onStart: () -> Unit
 ) {
-	Column(
-		modifier = modifier
-			.fillMaxSize()
-			.padding(16.dp),
-		horizontalAlignment = Alignment.CenterHorizontally,
-		verticalArrangement = Arrangement.Center
+	TabScaffold(
+		selectedTab = AppTab.HOME,
+		onNavigate = onNavigate,
+		showTopBar = true,
+		actions = {
+			if (!uiState.isLoading) {
+				AppIconButton(
+					iconResourceId = R.drawable.ic_save,
+					contentDescription = "Save interval",
+					onClick = onSave
+				)
+			}
+		}
 	) {
-		TimeIntervalInput(
-			initialTimeInterval = timeInterval,
-			onTimeIntervalChanged = onIntervalChanged
-		)
-		Spacer(modifier = Modifier.height(8.dp))
-		LabelButton(
-			text = "Save",
-			iconResourceId = R.drawable.ic_save,
-			modifier = Modifier.align(Alignment.End),
-			onClick = onSave
-		)
-		Spacer(modifier = Modifier.height(8.dp))
-		PrimaryButton(
-			onClick = onStart
+		if (uiState.isLoading) return@TabScaffold
+		Column(
+			modifier = modifier
+				.fillMaxSize()
+				.padding(16.dp),
+			horizontalAlignment = Alignment.CenterHorizontally,
+			verticalArrangement = Arrangement.Center
 		) {
-			Text(text = "Start Timer")
+			TimeIntervalInput(
+				initialTimeInterval = uiState.timeInterval,
+				onTimeIntervalChanged = onIntervalChanged
+			)
+			Spacer(modifier = Modifier.height(8.dp))
+			PrimaryButton(
+				onClick = onStart
+			) {
+				Text(text = "Start Timer")
+			}
 		}
 	}
 }
@@ -123,7 +134,7 @@ fun InputTextDialog(
 		},
 		dismissButton = {
 			SecondaryButton(
-				text = "Dismiss",
+				text = "Cancel",
 				onClick = onDismissRequest,
 				compact = true
 			)
@@ -135,14 +146,13 @@ fun InputTextDialog(
 @Composable
 private fun HomeScreenPreview() {
 	AppTheme {
-		Surface {
-			HomeScreen(
-				modifier = Modifier,
-				timeInterval = HomeViewModel.UiState().timeInterval,
-				onIntervalChanged = {},
-				onSave = {},
-				onStart = {}
-			)
-		}
+		HomeScreen(
+			modifier = Modifier,
+			uiState = HomeViewModel.UiState(isLoading = false),
+			onNavigate = {},
+			onIntervalChanged = {},
+			onSave = {},
+			onStart = {}
+		)
 	}
 }
