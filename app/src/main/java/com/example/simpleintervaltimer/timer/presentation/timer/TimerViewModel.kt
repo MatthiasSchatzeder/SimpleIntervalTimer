@@ -12,8 +12,6 @@ class TimerViewModel(private val appDataRepository: AppDataRepository) : ViewMod
 	val volumeLevel = _volumeLevel.asStateFlow()
 	private val _showCloseDialog = MutableStateFlow(false)
 	val showCloseDialog = _showCloseDialog.asStateFlow()
-	private val _showVolumeSlider = MutableStateFlow(false)
-	val showVolumeSlider = _showVolumeSlider.asStateFlow()
 
 	init {
 		viewModelScope.launch { _volumeLevel.value = appDataRepository.getVolumeLevel() }
@@ -21,10 +19,6 @@ class TimerViewModel(private val appDataRepository: AppDataRepository) : ViewMod
 
 	fun setCloseDialogVisible(visible: Boolean) {
 		_showCloseDialog.value = visible
-	}
-
-	fun toggleVolumeSlider() {
-		_showVolumeSlider.value = !_showVolumeSlider.value
 	}
 
 	fun setVolume(level: Float) {

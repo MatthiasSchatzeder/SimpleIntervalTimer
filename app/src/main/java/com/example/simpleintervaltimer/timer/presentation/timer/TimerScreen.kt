@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,7 +22,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +66,6 @@ internal fun TimerScreen(
 		val context = LocalContext.current
 		val volumeLevel by timerViewModel.volumeLevel.collectAsStateWithLifecycle()
 		val showCloseDialog by timerViewModel.showCloseDialog.collectAsStateWithLifecycle()
-		val showVolumeSlider by timerViewModel.showVolumeSlider.collectAsStateWithLifecycle()
 		val running = workout.deadline != null
 		val endAction = {
 			if (workout.phase == Phase.DONE) WorkoutService.end(context, workout) else timerViewModel.setCloseDialogVisible(true)
@@ -108,7 +112,6 @@ internal fun TimerScreen(
 				else -> workout.remainingIntervals.toString()
 			},
 			showDoneMessage = workout.phase == Phase.DONE,
-			showVolumeSlider = showVolumeSlider,
 			volumeLevel = volume,
 			progress = {
 				val duration = workout.duration
@@ -129,7 +132,6 @@ internal fun TimerScreen(
 			pauseResumeButtonContentDescription = if (running) "Pause" else "Resume",
 			onPauseResumeButtonClick = { WorkoutService.pauseOrResume(context, workout) },
 			onEndTimerButtonClick = endAction,
-			onVolumeControlToggle = timerViewModel::toggleVolumeSlider,
 			onVolumeChange = {
 				timerViewModel.setVolume(it)
 				WorkoutService.setVolume(context, workout, it)
@@ -139,11 +141,11 @@ internal fun TimerScreen(
 	}
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Timer(
 	modifier: Modifier = Modifier,
 	showDoneMessage: Boolean,
-	showVolumeSlider: Boolean,
 	volumeLevel: Float,
 	remainingIntervals: String,
 	progress: () -> Float,
@@ -154,7 +156,6 @@ private fun Timer(
 	pauseResumeButtonContentDescription: String,
 	onPauseResumeButtonClick: () -> Unit,
 	onEndTimerButtonClick: () -> Unit,
-	onVolumeControlToggle: () -> Unit,
 	onVolumeChange: (Float) -> Unit,
 	onVolumeChangeFinished: () -> Unit
 ) {
@@ -177,28 +178,29 @@ private fun Timer(
 			return@Box
 		}
 
-		Column(
-			modifier = Modifier.align(Alignment.TopEnd),
-			horizontalAlignment = Alignment.End
-		) {
-			AppIconButton(
-				iconResourceId = R.drawable.ic_volume_up,
-				contentDescription = "Volume",
-				modifier = Modifier.padding(top = 8.dp, end = 8.dp),
-				onClick = onVolumeControlToggle,
-				iconModifier = Modifier.size(48.dp)
-			)
-			if (showVolumeSlider) {
-				val sliderState = rememberSliderState(value = volumeLevel)
-				sliderState.value = volumeLevel
-				Slider(
-					state = sliderState,
-					modifier = Modifier
-						.fillMaxWidth()
-						.padding(start = 20.dp, top = 8.dp, end = 20.dp),
-					onValueChange = onVolumeChange,
-					onValueChangeFinished = onVolumeChangeFinished
-				)
+		var showVolumeSheet by rememberSaveable { mutableStateOf(false) }
+		AppIconButton(
+			iconResourceId = R.drawable.ic_volume_up,
+			contentDescription = "Timer volume",
+			modifier = Modifier
+				.align(Alignment.TopEnd)
+				.padding(top = 8.dp, end = 8.dp),
+			onClick = { showVolumeSheet = true },
+			iconModifier = Modifier.size(48.dp)
+		)
+		if (showVolumeSheet) {
+			ModalBottomSheet(onDismissRequest = { showVolumeSheet = false }) {
+				Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+					Text(text = "Timer volume", style = MaterialTheme.typography.titleLarge)
+					val sliderState = rememberSliderState(value = volumeLevel)
+					sliderState.value = volumeLevel
+					Slider(
+						state = sliderState,
+						onValueChange = onVolumeChange,
+						onValueChangeFinished = onVolumeChangeFinished,
+						modifier = Modifier.fillMaxWidth()
+					)
+				}
 			}
 		}
 
@@ -301,10 +303,8 @@ private fun TimerPreviewContent(paused: Boolean) {
 				pauseResumeButtonContentDescription = if (paused) "Resume" else "Pause",
 				onPauseResumeButtonClick = {},
 				onEndTimerButtonClick = {},
-				onVolumeControlToggle = {},
 				onVolumeChange = {},
 				onVolumeChangeFinished = {},
-				showVolumeSlider = false,
 				volumeLevel = 0.5f
 			)
 		}
